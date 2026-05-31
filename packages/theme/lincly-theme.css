@@ -1,0 +1,316 @@
+@import "tailwindcss";
+
+/* Workspace UI kit — Tailwind v4 auto-scan often misses classes only used in sibling packages */
+@source "../ui-kit/src/**/*.{js,jsx}";
+
+/* ─── Design Tokens (Dark Theme) ─── Shared by @lincly/web & @lincly/portal */
+@theme {
+  /* Fonts */
+  --font-sans: "Manrope", sans-serif;
+  --font-display: "Manrope", sans-serif;
+
+  /* ── Background / Surface Colors ── */
+  --color-black: #000000;
+  --color-black-1: #0f0f0f;
+  --color-black-2: #121212;
+  --color-black-3: #002918;
+  --color-black-4: #171717;
+  --color-dark-gray: #1f1f1f;
+  --color-dark-gray-1: #2e2e2e;
+  --color-dark-slate-gray: #006239;
+  --color-light-sea-green: #3ecf8e;
+  --color-gray: #898989;
+
+  --color-surface: var(--color-black);
+  --color-surface-secondary: var(--color-black-1);
+  --color-surface-elevated: var(--color-black-2);
+  --color-surface-hover: var(--color-dark-gray);
+  --color-surface-input: var(--color-black-1);
+
+  /* ── Accent Colors (Sea Green) ── */
+  --color-accent-50: #e8fcf1;
+  --color-accent-100: #c6f6dc;
+  --color-accent-200: #93eebb;
+  --color-accent-300: #55e096;
+  --color-accent-400: #3ecf8e;
+  --color-accent-500: #2fb177;
+  --color-accent-600: #208e5e;
+  --color-accent-700: #006239;
+  --color-accent-800: #004529;
+  --color-accent-900: #002918;
+
+  /* ── Text Colors ── */
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #a0a0a0;
+  --color-text-tertiary: #898989;
+  --color-text-muted: #555555;
+
+  /* ── Borders ── */
+  --color-border: var(--color-dark-gray);
+  --color-border-light: var(--color-dark-gray-1);
+  --color-border-accent: color-mix(in srgb, var(--color-light-sea-green) 20%, transparent);
+
+  /* ── Status Colors ── */
+  --color-success: #69e82e;
+  --color-warning: #ff9466;
+  --color-error: #ef4444;
+  --color-info: #60a5fa;
+
+  /* ── Shadows ── */
+  --shadow-soft: 0 2px 12px rgba(0, 0, 0, 0.4);
+  --shadow-glow: 0 0 30px rgba(62, 207, 142, 0.08);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.6);
+
+  /* ── Border Radius ── */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-pill: 9999px;
+}
+
+/* ─── Base ─── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-black);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.6;
+}
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-text-muted);
+  border-radius: var(--radius-pill);
+}
+
+/* ─── Gradients (utility classes) ─── */
+.bg-gradient-linear {
+  background: linear-gradient(var(--color-black), var(--color-dark-gray-1) 0px, var(--color-dark-gray) 100%);
+}
+
+.bg-gradient-radial {
+  background: radial-gradient(50% 100% at 50% 0px, var(--color-black) 0px, var(--color-black) 50%, var(--color-black-2) 100%);
+}
+
+.bg-gradient-linear-1 {
+  background: linear-gradient(to top, var(--color-black) 0px, var(--color-black) 50%, var(--color-black-4) 85%);
+}
+
+.bg-gradient-linear-2 {
+  background: linear-gradient(to right bottom in oklab, var(--color-dark-gray) 0px, #292929 100%);
+}
+
+.bg-gradient-linear-3 {
+  background: linear-gradient(to right in oklab, var(--color-black) 0px, var(--color-dark-gray-1) 50%, var(--color-black) 100%);
+}
+
+.gradient-dark {
+  background: linear-gradient(var(--color-black), var(--color-dark-gray-1) 0%, var(--color-black) 80%);
+}
+
+.gradient-dark-deep {
+  background: linear-gradient(var(--color-black-1) 0%, var(--color-black-3) 147.2%);
+}
+
+.gradient-accent {
+  background: linear-gradient(96.76deg, var(--color-light-sea-green) 5.3%, var(--color-black-3) 234.66%);
+}
+
+.gradient-accent-subtle {
+  background: linear-gradient(96.76deg, var(--color-light-sea-green) 5.3%, var(--color-black-3));
+}
+
+/* ─── Animations ─── */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(62, 207, 142, 0);
+  }
+
+  50% {
+    box-shadow: 0 0 20px 2px rgba(62, 207, 142, 0.15);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out both;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.35s ease-out both;
+}
+
+/* Stagger delays */
+.delay-100 {
+  animation-delay: 100ms;
+}
+
+.delay-200 {
+  animation-delay: 200ms;
+}
+
+.delay-300 {
+  animation-delay: 300ms;
+}
+
+.delay-400 {
+  animation-delay: 400ms;
+}
+
+.delay-500 {
+  animation-delay: 500ms;
+}
+
+.delay-600 {
+  animation-delay: 600ms;
+}
+
+/* ─── Toast Notifications ─── */
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(calc(100% + 24px)) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes toastSlideOut {
+  from {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(calc(100% + 24px)) scale(0.95);
+  }
+}
+
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast-item {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  min-width: 300px;
+  max-width: 420px;
+  border-radius: var(--radius-lg);
+  border: 1px solid;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(15, 15, 15, 0.85);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  animation: toastSlideIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.toast-item.toast-leaving {
+  animation: toastSlideOut 0.35s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+}
+
+.toast-message {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  line-height: 1.4;
+}
+
+.toast-close {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.toast-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-text-secondary);
+}

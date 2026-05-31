@@ -1,0 +1,72 @@
+name: Deploy API
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/api/**'
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - 'package.json'
+      - 'turbo.json'
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to EC2
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          command_timeout: 15m
+
+          script: |
+            cd ~/apps/lincly
+
+            PREV_SHA=$(git rev-parse HEAD)
+
+            git fetch --all
+            git reset --hard origin/main
+
+            pnpm install --frozen-lockfile
+
+            pnpm turbo build --filter=@lincly/api
+
+            pnpm --filter @lincly/api db:setup
+
+            pm2 restart apps/api/ecosystem.config.cjs --env production --update-env
+
+            # Wait for the app to be ready (retry every 5s, up to 30s)
+            HEALTHY=false
+            for i in 1 2 3 4 5 6; do
+              sleep 5
+              if curl -sf http://localhost:5000/health; then
+                HEALTHY=true
+                break
+              fi
+              echo "Health check attempt ${i}/6 failed, retrying..."
+            done
+
+            if [ "${HEALTHY}" = "false" ]; then
+              echo "Health check failed after 30s — rolling back"
+
+              git reset --hard "${PREV_SHA}"
+
+              pnpm install --frozen-lockfile
+
+              pnpm turbo build --filter=@lincly/api
+
+              pm2 restart apps/api/ecosystem.config.cjs --env production --update-env
+
+              exit 1
+            fi

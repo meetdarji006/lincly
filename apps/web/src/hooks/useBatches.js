@@ -1,0 +1,206 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { 
+  createBatchAPI, 
+  updateBatchAPI,
+  getBatchesAPI, 
+  getBatchByIdAPI, 
+  assignStudentsAPI, 
+  assignTeachersAPI,
+  removeStudentFromBatchAPI,
+  removeTeacherFromBatchAPI,
+  createAndAssignStudentAPI,
+  createAndAssignTeacherAPI,
+  assignSubjectAPI,
+  removeSubjectFromBatchAPI
+} from "@/api/batches";
+import { toast } from "@/stores/toast-store";
+
+export const useBatchesQuery = () => {
+  return useQuery({
+    queryKey: ["batches"],
+    queryFn: getBatchesAPI,
+    select: (data) => data.batches || [],
+  });
+};
+
+export const useBatchDetailQuery = (batchId) => {
+  return useQuery({
+    queryKey: ["batch", batchId],
+    queryFn: () => getBatchByIdAPI(batchId),
+    select: (data) => data.batch,
+    enabled: !!batchId,
+  });
+};
+
+export const useCreateBatchMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: createBatchAPI,
+    onSuccess: () => {
+      toast.success("Batch created successfully");
+      queryClient.invalidateQueries({ queryKey: ["batches"] });
+    },
+    onError: (error) => {
+      const message = error.response?.data?.error?.message || "Failed to create batch";
+      toast.error(message);
+    },
+  });
+};
+
+export const useUpdateBatchMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: updateBatchAPI,
+    onSuccess: (_, variables) => {
+      toast.success("Batch updated successfully");
+      queryClient.invalidateQueries({ queryKey: ["batches"] });
+      queryClient.invalidateQueries({ queryKey: ["batch", variables.batchId] });
+    },
+    onError: (error) => {
+      const message = error.response?.data?.error?.message || "Failed to update batch";
+      toast.error(message);
+    },
+  });
+};
+
+export const useAssignStudentsMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: assignStudentsAPI,
+    onSuccess: (_data, variables) => {
+      toast.success("Students assigned successfully");
+      queryClient.invalidateQueries({ queryKey: ["batches"] });
+      queryClient.invalidateQueries({ queryKey: ["batch", variables.batchId] });
+      queryClient.invalidateQueries({ queryKey: ["students"] });
+    },
+    onError: (error) => {
+      const message = error.response?.data?.error?.message || "Failed to assign students";
+      toast.error(message);
+    },
+  });
+};
+
+export const useAssignTeachersMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: assignTeachersAPI,
+    onSuccess: (_data, variables) => {
+      toast.success("Teachers assigned successfully");
+      queryClient.invalidateQueries({ queryKey: ["batches"] });
+      queryClient.invalidateQueries({ queryKey: ["batch", variables.batchId] });
+      queryClient.invalidateQueries({ queryKey: ["teachers"] });
+    },
+    onError: (error) => {
+      const message = error.response?.data?.error?.message || "Failed to assign teachers";
+      toast.error(message);
+    },
+  });
+};
+
+export const useRemoveStudentMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: removeStudentFromBatchAPI,
+    onSuccess: (_data, variables) => {
+      toast.success("Student removed from batch");
+      queryClient.invalidateQueries({ queryKey: ["batches"] });
+      queryClient.invalidateQueries({ queryKey: ["batch", variables.batchId] });
+      queryClient.invalidateQueries({ queryKey: ["students"] });
+    },
+    onError: (error) => {
+      const message = error.response?.data?.error?.message || "Failed to remove student";
+      toast.error(message);
+    },
+  });
+};
+
+export const useRemoveTeacherMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: removeTeacherFromBatchAPI,
+    onSuccess: (_data, variables) => {
+      toast.success("Teacher removed from batch");
+      queryClient.invalidateQueries({ queryKey: ["batches"] });
+      queryClient.invalidateQueries({ queryKey: ["batch", variables.batchId] });
+      queryClient.invalidateQueries({ queryKey: ["teachers"] });
+    },
+    onError: (error) => {
+      const message = error.response?.data?.error?.message || "Failed to remove teacher";
+      toast.error(message);
+    },
+  });
+};
+
+export const useCreateAndAssignStudentMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: createAndAssignStudentAPI,
+    onSuccess: (_data, variables) => {
+      toast.success("Student created and assigned to batch");
+      queryClient.invalidateQueries({ queryKey: ["batches"] });
+      queryClient.invalidateQueries({ queryKey: ["batch", variables.batchId] });
+      queryClient.invalidateQueries({ queryKey: ["students"] });
+    },
+    onError: (error) => {
+      const message = error.response?.data?.error?.message || "Failed to create student";
+      toast.error(message);
+    },
+  });
+};
+
+export const useCreateAndAssignTeacherMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: createAndAssignTeacherAPI,
+    onSuccess: (_data, variables) => {
+      toast.success("Teacher created and assigned to batch");
+      queryClient.invalidateQueries({ queryKey: ["batches"] });
+      queryClient.invalidateQueries({ queryKey: ["batch", variables.batchId] });
+      queryClient.invalidateQueries({ queryKey: ["teachers"] });
+    },
+    onError: (error) => {
+      const message = error.response?.data?.error?.message || "Failed to create teacher";
+      toast.error(message);
+    },
+  });
+};
+
+export const useAssignSubjectMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: assignSubjectAPI,
+    onSuccess: (_data, variables) => {
+      toast.success("Subject assigned successfully");
+      queryClient.invalidateQueries({ queryKey: ["batch", variables.batchId] });
+    },
+    onError: (error) => {
+      const message = error.response?.data?.error?.message || "Failed to assign subject";
+      toast.error(message);
+    },
+  });
+};
+
+export const useRemoveSubjectMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: removeSubjectFromBatchAPI,
+    onSuccess: (_data, variables) => {
+      toast.success("Subject removed successfully");
+      queryClient.invalidateQueries({ queryKey: ["batch", variables.batchId] });
+    },
+    onError: (error) => {
+      const message = error.response?.data?.error?.message || "Failed to remove subject";
+      toast.error(message);
+    },
+  });
+};

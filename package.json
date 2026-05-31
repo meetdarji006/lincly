@@ -1,0 +1,20 @@
+{
+  "name": "lincly",
+  "private": true,
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "db:generate": "turbo db:generate --filter=@lincly/api",
+    "db:migrate": "turbo db:migrate --filter=@lincly/api",
+    "db:push": "turbo db:push --filter=@lincly/api",
+    "db:studio": "turbo db:studio --filter=@lincly/api"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.0"
+  },
+  "packageManager": "pnpm@11.0.8",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

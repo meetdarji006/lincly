@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.output/
+.env
+.env.local
+.env.*.local
+.dev.vars
+.turbo/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.wrangler/
+drizzle/meta/
+*.log
+
+# mkcert generated certs (local dev HTTPS)
+apps/web/cert.key
+apps/web/cert.crt
+apps/web/ca.key
+apps/web/ca.crt
