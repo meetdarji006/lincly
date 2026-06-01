@@ -1,8 +1,3 @@
--- All performance indexes and materialized view
--- Consolidated from: 003–009, 011–013, 015–016
--- Skipped: 002 (batch_statistics MV — dropped by 010, never needed on fresh DB)
---          010 (drop batch_statistics — nothing to drop on fresh DB)
--- Deduplicated: trgm indexes (009 vs 013), otp/refresh indexes (011 vs 012)
 
 -- ── Extensions ────────────────────────────────────────────────────────────
 CREATE EXTENSION IF NOT EXISTS pg_trgm;

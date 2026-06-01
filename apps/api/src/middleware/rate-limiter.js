@@ -158,3 +158,15 @@ export const whatsappConnectLimiter = createLimiter({
   prefix:    "whatsapp-connect",
   failClosed: true,
 });
+
+// ─── Student invite join limiter — POST /institutes/invite/:code/join ─────────
+// Fix #6: public unauthenticated endpoint that creates DB records — must be rate-limited.
+// 5 join requests / 15 minutes per IP to prevent fake-account flooding.
+export const inviteJoinLimiter = createLimiter({
+  requests:  5,
+  window:    "15 m",
+  windowMs:  15 * 60 * 1000,
+  message:   "Too many join attempts. Please wait 15 minutes before trying again.",
+  prefix:    "invite-join",
+  failClosed: true,
+});

@@ -19,3 +19,6 @@ apps/web/cert.key
 apps/web/cert.crt
 apps/web/ca.key
 apps/web/ca.crt
+
+# Admin utility scripts
+apps/api/src/scripts/grant-plan.js

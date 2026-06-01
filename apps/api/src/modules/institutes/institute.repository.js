@@ -2,9 +2,17 @@ import { eq } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { institutes } from "../../db/schema/institutes.js";
 import { users } from "../../db/schema/users.js";
+import { randomBytes } from "crypto";
+
+// Fix #7/#17: use 8 random bytes → 16 hex chars (~18 quintillion combinations)
+// Previous: randomBytes(4).slice(0,6) gave only ~16 million combinations.
+function generateInviteCode() {
+  return randomBytes(8).toString("hex").toUpperCase();
+}
 
 export async function createInstituteRecord({ name, domain }) {
-  const [institute] = await db.insert(institutes).values({ name, domain }).returning();
+  const inviteCode = generateInviteCode();
+  const [institute] = await db.insert(institutes).values({ name, domain, inviteCode }).returning();
   return institute;
 }
 
@@ -16,7 +24,8 @@ export async function updateUserInstitute(userId, instituteId) {
 /** Create institute and link owner in one transaction (P1-06). */
 export async function createInstituteAndLinkUser({ name, domain, userId }) {
   return db.transaction(async (tx) => {
-    const [institute] = await tx.insert(institutes).values({ name, domain }).returning();
+    const inviteCode = generateInviteCode();
+    const [institute] = await tx.insert(institutes).values({ name, domain, inviteCode }).returning();
     const [user] = await tx
       .update(users)
       .set({ instituteId: institute.id, updatedAt: new Date() })
@@ -29,6 +38,30 @@ export async function createInstituteAndLinkUser({ name, domain, userId }) {
 export async function findInstituteById(instituteId) {
   const [institute] = await db.select().from(institutes).where(eq(institutes.id, instituteId));
   return institute || null;
+}
+
+export async function findInstituteByInviteCode(inviteCode) {
+  const [institute] = await db.select().from(institutes).where(eq(institutes.inviteCode, inviteCode));
+  return institute || null;
+}
+
+export async function generateInviteCodeForInstitute(instituteId) {
+  const inviteCode = generateInviteCode();
+  const [updated] = await db
+    .update(institutes)
+    .set({ inviteCode, updatedAt: new Date() })
+    .where(eq(institutes.id, instituteId))
+    .returning();
+  return updated;
+}
+
+export async function deleteInviteCodeForInstitute(instituteId) {
+  const [updated] = await db
+    .update(institutes)
+    .set({ inviteCode: null, updatedAt: new Date() })
+    .where(eq(institutes.id, instituteId))
+    .returning();
+  return updated;
 }
 
 /**

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createStudentAPI, getStudentsAPI, updateStudentAPI, getBatchStudentsAPI } from "@/api/students";
+import { createStudentAPI, getStudentsAPI, updateStudentAPI, getBatchStudentsAPI, getPendingStudentsAPI, approveStudentAPI, rejectStudentAPI } from "@/api/students";
 import { toast } from "@/stores/toast-store";
 
 export const useStudentsQuery = ({ search = "", page = 1, limit = 20 } = {}) => {
@@ -64,5 +64,47 @@ export const useBatchStudentsQuery = ({ batchId, search = "", page = 1, limit = 
     placeholderData: (prev) => prev,
     staleTime: 30_000,
     enabled: !!batchId,
+  });
+};
+
+export const usePendingStudentsQuery = (batchId) => {
+  return useQuery({
+    queryKey: ["pending-students", batchId],
+    queryFn: () => getPendingStudentsAPI(batchId),
+    select: (data) => data.students ?? [],
+    staleTime: 30_000,        // pending list changes only when a student joins (rare)
+    refetchOnWindowFocus: false,
+  });
+};
+
+export const useApproveStudentMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: approveStudentAPI,
+    onSuccess: () => {
+      toast.success("Student approved successfully");
+      queryClient.invalidateQueries({ queryKey: ["students"] });
+      queryClient.invalidateQueries({ queryKey: ["pending-students"] });
+      // Approved students are now active batch members — refresh batch views too
+      queryClient.invalidateQueries({ queryKey: ["batch-students"] });
+      queryClient.invalidateQueries({ queryKey: ["batch-detail"] });
+    },
+    onError: (error) => {
+      toast.error(error.response?.data?.error?.message || "Failed to approve student");
+    },
+  });
+};
+
+export const useRejectStudentMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: rejectStudentAPI,
+    onSuccess: () => {
+      toast.success("Student request rejected");
+      queryClient.invalidateQueries({ queryKey: ["pending-students"] });
+    },
+    onError: (error) => {
+      toast.error(error.response?.data?.error?.message || "Failed to reject student");
+    },
   });
 };

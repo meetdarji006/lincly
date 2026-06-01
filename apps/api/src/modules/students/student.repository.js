@@ -14,7 +14,16 @@ export async function createStudentProfile({ instituteId, userData, studentData,
   return db.transaction(async (tx) => {
     const [user] = await tx
       .insert(users)
-      .values({ instituteId, email: userData.email, passwordHash, name: userData.name, role: ROLES.STUDENT, isVerified: true })
+      .values({
+        instituteId,
+        email: userData.email,
+        passwordHash,
+        name: userData.name,
+        role: ROLES.STUDENT,
+        isVerified: true,
+        // Fix #3: honour explicit isActive override (e.g. false for pending self-join students)
+        ...(userData.isActive !== undefined && { isActive: userData.isActive }),
+      })
       .returning();
 
     const [student] = await tx
@@ -46,7 +55,7 @@ export async function updateStudentAndUser({ studentId, userId, userUpdates, stu
 }
 
 function buildStudentWhere(instituteId, search) {
-  const base = eq(students.instituteId, instituteId);
+  const base = and(eq(students.instituteId, instituteId), eq(students.approvalStatus, "approved"));
   if (!search) return base;
 
   return and(
@@ -109,6 +118,8 @@ export async function listStudentsWithBatches({
   cursorId,
   useKeyset,
 }) {
+  // Fix #5: add AND s.approval_status = 'approved' so pending self-join students
+  // never appear in the main active students list.
   const rows = await db.execute(sql`
     WITH page AS (
       SELECT
@@ -124,6 +135,7 @@ export async function listStudentsWithBatches({
       FROM students s
       INNER JOIN users u ON u.id = s.user_id
       WHERE s.institute_id = ${instituteId}
+        AND s.approval_status = 'approved'
         ${search ? sql`AND (u.name ILIKE ${'%' + search + '%'} OR u.email ILIKE ${'%' + search + '%'} OR s.standard ILIKE ${'%' + search + '%'})` : sql``}
         ${teacherId ? sql`AND EXISTS (
           SELECT 1 FROM batch_students bs2
@@ -215,4 +227,55 @@ export async function listBatchStudentsPage({ batchId, search, limit, offset }) 
     .orderBy(users.name)
     .limit(limit)
     .offset(offset);
+}
+
+// Fix #4: When filtering by batchId use INNER JOIN so the batchId condition
+// works as a true filter instead of silently converting the LEFT JOIN to INNER.
+export async function listPendingStudents(instituteId, batchId) {
+  const hasBatchFilter = batchId && batchId !== "undefined" && batchId.trim() !== "";
+
+  const baseQuery = db
+    .select({
+      id: students.id,
+      userId: students.userId,
+      phone: students.phone,
+      parentName: students.parentName,
+      parentPhone: students.parentPhone,
+      standard: students.standard,
+      name: users.name,
+      email: users.email,
+      createdAt: students.createdAt,
+      batchName: batches.name,
+    })
+    .from(students)
+    .innerJoin(users, eq(students.userId, users.id));
+
+  if (hasBatchFilter) {
+    return baseQuery
+      .innerJoin(batchStudents, and(eq(students.id, batchStudents.studentId), eq(batchStudents.batchId, batchId)))
+      .leftJoin(batches, eq(batchStudents.batchId, batches.id))
+      .where(and(eq(students.instituteId, instituteId), eq(students.approvalStatus, "pending")))
+      .orderBy(students.createdAt);
+  }
+
+  return baseQuery
+    .leftJoin(batchStudents, eq(students.id, batchStudents.studentId))
+    .leftJoin(batches, eq(batchStudents.batchId, batches.id))
+    .where(and(eq(students.instituteId, instituteId), eq(students.approvalStatus, "pending")))
+    .orderBy(students.createdAt);
+}
+
+export async function approveStudent(studentId, userId) {
+  await db.transaction(async (tx) => {
+    await tx.update(students).set({ approvalStatus: "approved", updatedAt: new Date() }).where(eq(students.id, studentId));
+    await tx.update(users).set({ isActive: true, updatedAt: new Date() }).where(eq(users.id, userId));
+  });
+}
+
+export async function rejectStudent(studentId, userId) {
+  await db.transaction(async (tx) => {
+    await tx.delete(batchStudents).where(eq(batchStudents.studentId, studentId));
+    await tx.delete(students).where(eq(students.id, studentId));
+    await tx.delete(users).where(eq(users.id, userId));
+  });
 }

@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { forgotPasswordAPI, loginAPI, logoutAPI, registerAPI, resetPasswordAPI, verifyEmailAPI, verifyLoginOtpAPI, verifyForgotPasswordOtpAPI } from "@/api/auth";
+import { forgotPasswordAPI, loginAPI, logoutAPI, registerAPI, resetPasswordAPI, verifyEmailAPI, verifyLoginOtpAPI, verifyForgotPasswordOtpAPI, resendOtpAPI } from "@/api/auth";
 import { useAuthStore } from "@/stores/auth-store";
 
 /** Raw login — OTP required next, caller handles navigation */
@@ -29,6 +29,12 @@ export const useLogoutMutation = () => {
 export const useVerifyEmailMutation = () => {
   return useMutation({
     mutationFn: verifyEmailAPI,
+  });
+};
+
+export const useResendOtpMutation = () => {
+  return useMutation({
+    mutationFn: resendOtpAPI,
   });
 };
 

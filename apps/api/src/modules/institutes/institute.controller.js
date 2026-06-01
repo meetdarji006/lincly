@@ -5,8 +5,12 @@ import {
   createInstitute as createInstituteService,
   getMyInstitute as getMyInstituteService,
   updateBranding as updateBrandingService,
+  getInstituteByInvite as getInstituteByInviteService,
+  joinInstituteByInvite as joinInstituteByInviteService,
+  generateInviteLink as generateInviteLinkService,
+  deleteInviteLink as deleteInviteLinkService,
 } from "./institute.service.js";
-import { parseCreateInstitute } from "./institute.validators.js";
+import { parseCreateInstitute, parseJoinInstitute } from "./institute.validators.js";
 
 const isProduction = env.NODE_ENV === "production";
 
@@ -53,3 +57,22 @@ export const updateBranding = asyncHandler(async (req, res) => {
   return success(res, result, "Branding updated successfully.");
 });
 
+export const getInstituteByInvite = asyncHandler(async (req, res) => {
+  const result = await getInstituteByInviteService(req.params.code);
+  return success(res, result, "Institute fetched successfully");
+});
+
+export const joinInstituteByInvite = asyncHandler(async (req, res) => {
+  const result = await joinInstituteByInviteService(req.params.code, parseJoinInstitute(req.body));
+  return success(res, result, "Successfully joined the institute", 200);
+});
+
+export const generateInviteLink = asyncHandler(async (req, res) => {
+  const result = await generateInviteLinkService({ user: req.user });
+  return success(res, result, "Invite link generated successfully", 200);
+});
+
+export const deleteInviteLink = asyncHandler(async (req, res) => {
+  const result = await deleteInviteLinkService({ user: req.user });
+  return success(res, result, "Invite link deleted successfully", 200);
+});

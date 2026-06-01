@@ -20,6 +20,11 @@ export const verifyEmailAPI = async (data) => {
   return response.data;
 };
 
+export const resendOtpAPI = async (data) => {
+  const response = await apiClient.post("/auth/resend-otp", data);
+  return response.data;
+};
+
 export const verifyLoginOtpAPI = async (data) => {
   const response = await apiClient.post("/auth/login/verify-otp", data);
   return response.data;

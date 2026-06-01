@@ -68,9 +68,9 @@ export function createCoalescingCache(ttlMs, maxSize = 2000) {
       return cached ? Date.now() >= cached.expiresAt : true;
     },
 
-    set(key, data) {
+    set(key, data, ttlOverrideMs) {
       evictIfNeeded();
-      store.set(key, { data, expiresAt: Date.now() + ttlMs });
+      store.set(key, { data, expiresAt: Date.now() + (ttlOverrideMs ?? ttlMs) });
     },
 
     invalidate(key) {

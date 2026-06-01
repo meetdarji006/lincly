@@ -1,4 +1,5 @@
 import { randomBytes } from "crypto";
+import { and, eq, sql } from "drizzle-orm";
 import { ConflictError, NotFoundError } from "../../lib/errors.js";
 import { hashPassword } from "../../lib/password.js";
 import { requireInstituteId } from "../../lib/tenant.js";
@@ -6,6 +7,9 @@ import { checkPlanLimitForInstitute } from "../payments/payment.service.js";
 import { serializeStudentCreateResult } from "./student.serializer.js";
 import { findBatchByInstitute } from "../batches/batch.repository.js";
 import { invalidateMeCache } from "../auth/auth.service.js";
+import { db } from "../../db/index.js";
+import { students } from "../../db/schema/students.js";
+import { users } from "../../db/schema/users.js";
 import {
   createStudentProfile,
   findStudentByInstitute,
@@ -15,6 +19,8 @@ import {
   countStudents,
   countBatchStudents,
   listBatchStudentsPage,
+  listPendingStudents as listPendingStudentsRepo,
+  rejectStudent as rejectStudentRepo,
 } from "./student.repository.js";
 
 export async function createStudent({ user, payload }) {
@@ -125,4 +131,37 @@ export async function listBatchStudents({ user, batchId, query }) {
     limit: query.limit,
     totalPages: Math.ceil(total / query.limit),
   };
+}
+
+export async function listPendingStudents(instituteId, batchId) {
+  return listPendingStudentsRepo(instituteId, batchId);
+}
+
+export async function approveStudent(user, studentId) {
+  const instituteId = requireInstituteId(user);
+  const student = await findStudentByInstitute(studentId, instituteId);
+  if (!student) throw new NotFoundError("Student not found");
+  if (student.approvalStatus === "approved") throw new ConflictError("Student is already approved");
+
+  // Fix #12: check plan limit and approve atomically inside the transaction
+  // to prevent a TOCTOU race where two concurrent approvals near the limit both pass.
+  await db.transaction(async (tx) => {
+    const [{ total }] = await tx
+      .select({ total: sql`count(*)`.mapWith(Number) })
+      .from(students)
+      .where(and(eq(students.instituteId, instituteId), eq(students.approvalStatus, "approved")));
+    await checkPlanLimitForInstitute(instituteId, { students: Number(total) });
+    await tx.update(students).set({ approvalStatus: "approved", updatedAt: new Date() }).where(eq(students.id, studentId));
+    await tx.update(users).set({ isActive: true, updatedAt: new Date() }).where(eq(users.id, student.userId));
+  });
+
+  invalidateMeCache(student.userId);
+}
+
+export async function rejectStudent(user, studentId) {
+  const instituteId = requireInstituteId(user);
+  const student = await findStudentByInstitute(studentId, instituteId);
+  if (!student) throw new NotFoundError("Student not found");
+
+  await rejectStudentRepo(studentId, student.userId);
 }

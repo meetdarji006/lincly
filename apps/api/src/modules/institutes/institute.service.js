@@ -7,11 +7,16 @@ import {
   createInstituteAndLinkUser,
   findInstituteById,
   updateInstituteBranding,
+  findInstituteByInviteCode,
+  generateInviteCodeForInstitute,
+  deleteInviteCodeForInstitute,
 } from "./institute.repository.js";
 import { withoutPasswordHash } from "./institute.serializer.js";
+import { findUserByEmail, createStudentProfile } from "../students/student.repository.js";
+import { listBatchesByInstitute, assignStudentsToBatch, findBatchByInstitute } from "../batches/batch.repository.js";
 import { imagekit } from "../../config/imagekit.js";
 import { logger } from "../../middleware/logger.js";
-import { ValidationError } from "../../lib/errors.js";
+import { ValidationError, NotFoundError, ConflictError } from "../../lib/errors.js";
 
 export async function createInstitute({ user, payload }) {
   if (payload.ownerName || payload.ownerPassword) {
@@ -51,7 +56,8 @@ export async function createInstitute({ user, payload }) {
 
 export async function getMyInstitute({ user }) {
   if (!user.instituteId) return { institute: null };
-  return { institute: await findInstituteById(user.instituteId) };
+  const institute = await findInstituteById(user.instituteId);
+  return { institute };
 }
 
 /**
@@ -94,5 +100,64 @@ export async function updateBranding({ user, file, payload }) {
   });
 
   return { institute: updated };
+}
+
+export async function getInstituteByInvite(inviteCode) {
+  const institute = await findInstituteByInviteCode(inviteCode);
+  if (!institute) throw new NotFoundError("Invalid or expired invite link.");
+  
+  // Return active batches so students can select one
+  const batches = await listBatchesByInstitute(institute.id);
+  const activeBatches = batches.filter(b => b.status === "active").map(b => ({ id: b.id, name: b.name }));
+  
+  return { institute: { id: institute.id, name: institute.name, logoUrl: institute.logoUrl, batches: activeBatches } };
+}
+
+export async function joinInstituteByInvite(inviteCode, payload) {
+  const institute = await findInstituteByInviteCode(inviteCode);
+  if (!institute) throw new NotFoundError("Invalid or expired invite link.");
+
+  const existingUser = await findUserByEmail(payload.email);
+  if (existingUser) throw new ConflictError("Email is already registered");
+
+  const hashedPassword = await hashPassword(payload.password);
+
+  const batch = await findBatchByInstitute(payload.batchId, institute.id);
+  if (!batch) throw new ValidationError("Invalid batch selected");
+
+  const { student } = await createStudentProfile({
+    instituteId: institute.id,
+    userData: {
+      name: payload.name,
+      email: payload.email,
+      isActive: false,
+    },
+    passwordHash: hashedPassword,
+    studentData: {
+      phone: payload.phone,
+      parentName: payload.parentName || null,
+      parentPhone: payload.parentPhone || null,
+      standard: payload.standard || null,
+      approvalStatus: "pending",
+    },
+  });
+
+  await assignStudentsToBatch(payload.batchId, [student.id]);
+
+  return { success: true };
+}
+
+export async function generateInviteLink({ user }) {
+  const instituteId = user.instituteId;
+  if (!instituteId) throw new ValidationError("User has no institute");
+  const institute = await generateInviteCodeForInstitute(instituteId);
+  return { institute };
+}
+
+export async function deleteInviteLink({ user }) {
+  const instituteId = user.instituteId;
+  if (!instituteId) throw new ValidationError("User has no institute");
+  const institute = await deleteInviteCodeForInstitute(instituteId);
+  return { institute };
 }
 

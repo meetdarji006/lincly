@@ -30,7 +30,7 @@ export async function findBatchTests(batchId) {
 }
 
 export async function findBatchAttendanceAgg(batchId, instituteId) {
-  return db.select({
+  return readDb.select({
     studentId: attendance.studentId,
     total: sql`count(*)`.mapWith(Number),
     present: sql`count(*) filter (where ${attendance.status} in ('PRESENT','LATE','HALF_DAY'))`.mapWith(Number),
@@ -53,7 +53,7 @@ export async function findBatchAssignmentCompletions(batchId) {
 }
 
 export async function findBatchById(batchId, instituteId) {
-  return db.select()
+  return db.select({ id: batches.id, name: batches.name, standard: batches.standard, status: batches.status })
     .from(batches)
     .where(and(eq(batches.id, batchId), eq(batches.instituteId, instituteId)));
 }
@@ -63,7 +63,8 @@ export async function findBatchStudentsWithUsers(batchId) {
     .from(batchStudents)
     .innerJoin(students, eq(batchStudents.studentId, students.id))
     .innerJoin(users, eq(students.userId, users.id))
-    .where(eq(batchStudents.batchId, batchId));
+    // Fix #13: exclude pending self-join students from analytics/dashboard
+    .where(and(eq(batchStudents.batchId, batchId), eq(students.approvalStatus, "approved")));
 }
 
 export async function findBatchSubjects(batchId) {
@@ -86,7 +87,7 @@ export async function findBatchAttendance(batchId, instituteId) {
   ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
   const ninetyDaysAgoStr = ninetyDaysAgo.toISOString().split("T")[0];
 
-  return db.select({ status: attendance.status, date: attendance.date, studentId: attendance.studentId })
+  return readDb.select({ status: attendance.status, date: attendance.date, studentId: attendance.studentId })
     .from(attendance)
     .where(and(
       eq(attendance.batchId, batchId), 
@@ -125,8 +126,8 @@ export async function refreshBatchDashboardSummary() {
 }
 
 export async function findBatchStatsFromMaterializedView(instituteId) {
-  const rows = await db.execute(sql`
-    SELECT 
+  const rows = await readDb.execute(sql`
+    SELECT
       batch_id,
       batch_name,
       standard,
@@ -161,8 +162,8 @@ export async function findBatchStatsByIdsFromMaterializedView(batchIds) {
 
 export async function findBatchAttendanceStats(batchId, instituteId) {
   const todayStr = new Date().toISOString().split("T")[0];
-  const rows = await db.execute(sql`
-    SELECT 
+  const rows = await readDb.execute(sql`
+    SELECT
       COUNT(*)::int as total,
       COUNT(*) FILTER (WHERE status IN ('PRESENT', 'LATE', 'HALF_DAY'))::int as present,
       COUNT(*) FILTER (WHERE date = ${todayStr})::int as today_total,
@@ -229,7 +230,7 @@ export async function findBatchAttendanceTrend(batchId) {
 }
 
 export async function findBatchPerformanceStats(batchId) {
-  const rows = await db.execute(sql`
+  const rows = await readDb.execute(sql`
     WITH marks_with_pct AS (
       SELECT
         tm.marks_obtained,
@@ -271,7 +272,7 @@ export async function findBatchPerformanceStats(batchId) {
 }
 
 export async function findBatchTestAverages(batchId) {
-  const rows = await db.execute(sql`
+  const rows = await readDb.execute(sql`
     SELECT
       t.title,
       ROUND(AVG(tm.marks_obtained::numeric / NULLIF(t.max_marks, 0) * 100))::int AS average

@@ -51,11 +51,32 @@ export async function registerOwner({ email, password, name }) {
   return { user: withoutPasswordHash(user) };
 }
 
+/**
+ * Resend the email verification OTP for an unverified owner account.
+ * Silently does nothing if the email is unknown or already verified
+ * (so callers can always return a generic success to avoid email enumeration).
+ * The 60-second cooldown is enforced inside saveOtp().
+ */
+export async function resendVerificationOtp(email) {
+  const user = await findUserByEmail(email);
+  if (!user || user.isVerified) return; // silent — no enumeration
+  await saveOtp(email);
+}
+
 
 export async function verifyEmail({ email, otp }) {
   await verifyOtp(email, otp);
   const user = await markUserVerified(email);
   if (!user) throw new ConflictError("User not found for this email");
+
+  // Issue tokens immediately — email ownership is proven, no second OTP needed.
+  const tokens = issueTokens(user);
+  await Promise.all([
+    storeRefreshToken(user.id, tokens.refreshToken),
+    cleanExpiredTokens(user.id),
+  ]);
+
+  return { user: withoutPasswordHash(user), ...tokens };
 }
 
 export async function login({ email, password }) {

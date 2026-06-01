@@ -1,7 +1,7 @@
 import { asyncHandler } from "../../lib/async-handler.js";
 import { clearAuthCookies, setAuthCookies } from "../../lib/cookies.js";
 import { success } from "../../lib/utils.js";
-import { getMe as getMeService, login as loginService, logout as logoutService, refresh as refreshService, registerOwner as registerOwnerService, requestPasswordReset as forgotPasswordService, checkPasswordResetOtp as checkPasswordResetOtpService, resetPassword as resetPasswordService, verifyEmail as verifyEmailService, verifyLoginOtp as verifyLoginOtpService } from "./auth.service.js";
+import { getMe as getMeService, login as loginService, logout as logoutService, refresh as refreshService, registerOwner as registerOwnerService, requestPasswordReset as forgotPasswordService, checkPasswordResetOtp as checkPasswordResetOtpService, resetPassword as resetPasswordService, verifyEmail as verifyEmailService, verifyLoginOtp as verifyLoginOtpService, resendVerificationOtp as resendVerificationOtpService } from "./auth.service.js";
 import { parseForgotPassword, parseVerifyForgotPasswordOtp, parseLogin, parseRegister, parseResetPassword, parseVerifyEmail, parseVerifyLoginOtp } from "./auth.validators.js";
 
 export const registerOwner = asyncHandler(async (req, res) => {
@@ -15,8 +15,10 @@ export const registerOwner = asyncHandler(async (req, res) => {
 
 
 export const verifyEmail = asyncHandler(async (req, res) => {
-  await verifyEmailService(parseVerifyEmail(req.body));
-  return success(res, null, "Email verified successfully", 200);
+  const result = await verifyEmailService(parseVerifyEmail(req.body));
+  // Email verified — issue tokens immediately (no second OTP needed).
+  setAuthCookies(res, result.accessToken, result.refreshToken);
+  return success(res, { user: result.user }, "Email verified. You are now signed in.", 200);
 });
 
 export const login = asyncHandler(async (req, res) => {
@@ -77,3 +79,14 @@ export const resetPassword = asyncHandler(async (req, res) => {
   await resetPasswordService(parseResetPassword(req.body));
   return success(res, null, "Password reset successfully. Please log in with your new password.", 200);
 });
+
+export const resendVerificationOtp = asyncHandler(async (req, res) => {
+  const email = req.body?.email?.trim().toLowerCase();
+  if (!email) {
+    return res.status(400).json({ success: false, error: { message: "Email is required." } });
+  }
+  // Always respond with the same message — never reveal whether the email exists.
+  await resendVerificationOtpService(email).catch(() => {});
+  return success(res, null, "If this email is pending verification, a new code has been sent.", 200);
+});
+

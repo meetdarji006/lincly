@@ -42,7 +42,6 @@ export const useMonthlyAttendanceQuery = (month) => {
     queryFn: async () => {
       const response = await apiClient.get("/attendance/monthly", { params: { month } });
       const payload = response?.data;
-      console.log(response?.data)
       if (payload?.data) return payload.data;
       if (payload?.stats) return payload;
       return { stats: {}, records: [] };

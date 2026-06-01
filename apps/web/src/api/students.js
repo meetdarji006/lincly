@@ -27,3 +27,19 @@ export const getBatchStudentsAPI = async ({ batchId, search = "", page = 1, limi
   const response = await apiClient.get(`/students/batches/${batchId}?${params.toString()}`);
   return response.data;
 };
+
+export const getPendingStudentsAPI = async (batchId) => {
+  const url = batchId ? `/students/pending?batchId=${batchId}` : "/students/pending";
+  const response = await apiClient.get(url);
+  return response.data;
+};
+
+export const approveStudentAPI = async (studentId) => {
+  const response = await apiClient.post(`/students/${studentId}/approve`);
+  return response.data;
+};
+
+export const rejectStudentAPI = async (studentId) => {
+  const response = await apiClient.post(`/students/${studentId}/reject`);
+  return response.data;
+};

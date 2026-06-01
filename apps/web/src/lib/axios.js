@@ -4,7 +4,7 @@ import { useAuthStore } from "@/stores/auth-store";
 
 // Base API configuration
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
+  baseURL: import.meta.env.VITE_API_URL || "/api",
   withCredentials: true, // Send cookies with every request
   headers: {
     "Content-Type": "application/json",
@@ -61,7 +61,7 @@ apiClient.interceptors.response.use(
       try {
         // Call refresh endpoint. Backend will read refreshToken cookie and set new cookies automatically.
         await axios.post(
-          `${import.meta.env.VITE_API_URL || "http://localhost:5000/api"}/auth/refresh`,
+          `${import.meta.env.VITE_API_URL || "/api"}/auth/refresh`,
           {},
           { withCredentials: true }
         );

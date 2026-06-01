@@ -1,6 +1,6 @@
 import { asyncHandler } from "../../lib/async-handler.js";
 import { success } from "../../lib/utils.js";
-import { createStudent as createStudentService, listStudents, updateStudent as updateStudentService, listBatchStudents as listBatchStudentsService } from "./student.service.js";
+import { createStudent as createStudentService, listStudents, updateStudent as updateStudentService, listBatchStudents as listBatchStudentsService, listPendingStudents as listPendingStudentsService, approveStudent as approveStudentService, rejectStudent as rejectStudentService } from "./student.service.js";
 import { parseCreateStudent, parseStudentListQuery, parseUpdateStudent } from "./student.validators.js";
 import { auditLog } from "../../lib/audit.js";
 
@@ -42,4 +42,19 @@ export const getBatchStudents = asyncHandler(async (req, res) => {
     query: parseStudentListQuery(req.query),
   });
   return success(res, result, "Batch students retrieved successfully", 200);
+});
+
+export const getPendingStudents = asyncHandler(async (req, res) => {
+  const result = await listPendingStudentsService(req.user.instituteId, req.query.batchId);
+  return success(res, { students: result }, "Pending students retrieved successfully", 200);
+});
+
+export const approveStudentRequest = asyncHandler(async (req, res) => {
+  await approveStudentService(req.user, req.params.studentId);
+  return success(res, null, "Student approved successfully", 200);
+});
+
+export const rejectStudentRequest = asyncHandler(async (req, res) => {
+  await rejectStudentService(req.user, req.params.studentId);
+  return success(res, null, "Student request rejected", 200);
 });

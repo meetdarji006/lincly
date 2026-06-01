@@ -4,6 +4,7 @@ export const institutes = pgTable("institutes", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }).notNull(),
   domain: varchar("domain", { length: 255 }).unique(), // Optional custom domain
+  inviteCode: varchar("invite_code", { length: 20 }).unique(),
 
   // ─── Pro/Max Custom Branding ─────────────────────────────────────────────────
   /** ImageKit CDN URL of the institute's custom logo */

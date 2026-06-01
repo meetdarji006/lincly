@@ -5,6 +5,7 @@ import ProtectedRoute from "@/routes/protected-route";
 import GuestRoute from "@/routes/guest-route";
 import ToastContainer from "@/components/toast";
 import AuthBootstrap from "@/components/AuthBootstrap";
+import ScrollToTop from "@/components/ScrollToTop";
 import NotFoundPage from "@/pages/not-found";
 
 const PageFallback = () => (
@@ -32,6 +33,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
+        <ScrollToTop />
         <AuthBootstrap>
           <ToastContainer />
           <Suspense fallback={<PageFallback />}>

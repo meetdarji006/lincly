@@ -71,7 +71,7 @@ export async function listBatchStudents(batchId) {
     .from(batchStudents)
     .innerJoin(students, eq(batchStudents.studentId, students.id))
     .innerJoin(users, eq(students.userId, users.id))
-    .where(eq(batchStudents.batchId, batchId));
+    .where(and(eq(batchStudents.batchId, batchId), eq(students.approvalStatus, "approved")));
 }
 
 export async function listBatchTeachers(batchId) {

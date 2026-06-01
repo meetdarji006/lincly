@@ -1,7 +1,4 @@
--- Schema additions: new tables and columns
--- Consolidated from: 014_whatsapp_branding.sql, 017_token_version.sql, 018_whatsapp_token_expiry.sql
 
--- Branding columns on institutes
 ALTER TABLE "institutes"
   ADD COLUMN IF NOT EXISTS "logo_url"    VARCHAR(1024),
   ADD COLUMN IF NOT EXISTS "brand_color" VARCHAR(7),

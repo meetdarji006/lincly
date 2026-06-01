@@ -40,6 +40,7 @@ const TermsPage = lazy(() => import("@/pages/terms"));
 const PrivacyPage = lazy(() => import("@/pages/privacy"));
 const RefundPage = lazy(() => import("@/pages/refund"));
 const PublicContactPage = lazy(() => import("@/pages/contact"));
+const JoinPage = lazy(() => import("@/pages/join"));
 
 export default function App() {
   return (
@@ -58,6 +59,7 @@ export default function App() {
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/forgot-password/otp" element={<ForgotPasswordOtpPage />} />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route path="/join/:code" element={<JoinPage />} />
               </Route>
 
               <Route path="/verify-email" element={<VerifyEmailPage />} />

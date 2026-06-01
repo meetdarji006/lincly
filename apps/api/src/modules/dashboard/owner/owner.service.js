@@ -19,9 +19,10 @@ function serveStaleOrWait(cache, cacheKey, instituteId) {
   if (stale) {
     // Serve stale immediately; kick off background refresh (non-blocking).
     if (!cache.isExpired(cacheKey + "__refreshing")) {
-      // Debounce: only one refresh in-flight at a time.
+      // Debounce: a refresh is already in-flight, skip.
     } else {
-      cache.set(cacheKey + "__refreshing", true);
+      // Fix #10: set a 60s TTL on the lock so a crashed refresh doesn't block forever.
+      cache.set(cacheKey + "__refreshing", true, 60_000);
       getOrWarmOwnerCache(instituteId).catch((err) => {
         logger.error({ err }, "[OwnerDashboard] Background refresh failed");
       }).finally(() => {
