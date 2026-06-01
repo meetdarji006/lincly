@@ -112,7 +112,7 @@ export function AttendanceTab({ batch }) {
   const rowVirtualizer = useVirtualizer({
     count: filteredStudents.length,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => 56, // stacked rows on xs need more height
+    estimateSize: () => 68, // taller rows for touch targets
     overscan: 10,
   });
 
@@ -245,10 +245,10 @@ export function AttendanceTab({ batch }) {
                       <span className="text-white/20 mr-2 font-normal tabular-nums select-none">{virtualRow.index + 1}.</span>
                       {s.name}
                     </div>
-                    <div className="flex shrink-0 gap-1.5 sm:gap-2 w-auto sm:w-48 justify-end">
+                    <div className="flex shrink-0 gap-2 sm:gap-2 w-auto sm:w-48 justify-end">
                       <button
                         onClick={() => handleStatusChange(s.id, "present")}
-                        className={`px-2.5 sm:px-3.5 py-1 text-[11px] sm:text-xs font-semibold rounded-full transition-all border cursor-pointer ${localAttendance[s.id] === "present"
+                        className={`px-3 sm:px-3.5 py-2.5 sm:py-1.5 text-xs font-semibold rounded-full transition-all border cursor-pointer ${localAttendance[s.id] === "present"
                             ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.05)]"
                             : "bg-white/5 text-white/40 border-white/5 hover:bg-white/10 hover:text-white/60"
                           }`}
@@ -257,7 +257,7 @@ export function AttendanceTab({ batch }) {
                       </button>
                       <button
                         onClick={() => handleStatusChange(s.id, "absent")}
-                        className={`px-2.5 sm:px-3.5 py-1 text-[11px] sm:text-xs font-semibold rounded-full transition-all border cursor-pointer ${localAttendance[s.id] === "absent"
+                        className={`px-3 sm:px-3.5 py-2.5 sm:py-1.5 text-xs font-semibold rounded-full transition-all border cursor-pointer ${localAttendance[s.id] === "absent"
                             ? "bg-rose-500/10 text-rose-400 border-rose-500/20 shadow-[0_0_15px_rgba(239,68,68,0.05)]"
                             : "bg-white/5 text-white/40 border-white/5 hover:bg-white/10 hover:text-white/60"
                           }`}

@@ -74,7 +74,7 @@ export default function App() {
                 <Route path="/dashboard" element={<Dashboard />}>
                   <Route index element={<Overview />} />
                   <Route path="batches" element={<BatchesList />} />
-                  <Route path="batches/:batchId" element={<BatchDetail />} />
+                  <Route path="batches/:batchId/*" element={<BatchDetail />} />
                   <Route path="batches/:batchId/analysis" element={<BatchAnalysis />} />
                   <Route path="teachers" element={<TeachersList />} />
                   <Route path="students" element={<StudentsList />} />

@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation, NavLink, Routes, Route, Navigate } from "react-router-dom";
 import { useState, useMemo } from "react";
 import {
   useBatchDetailQuery,
@@ -62,9 +62,9 @@ function isSameAttendanceMap(prev, next) {
 export default function BatchDetail() {
   const { batchId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { data: batch, isLoading } = useBatchDetailQuery(batchId);
   const user = useAuthStore((s) => s.user);
-  const [activeTab, setActiveTab] = useState("students");
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const [assignType, setAssignType] = useState("students");
   const [studentToEdit, setStudentToEdit] = useState(null);
@@ -199,64 +199,43 @@ export default function BatchDetail() {
       >
         {TABS.map((tab) => {
           const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
           return (
-            <button
+            <NavLink
               key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border rounded-lg transition-all duration-200 shrink-0 cursor-pointer ${
-                isActive
-                  ? "bg-white/5 border-white/10 text-white shadow-soft"
-                  : "bg-transparent border-transparent text-white/40 hover:text-white/70 hover:bg-white/[0.01]"
-              }`}
+              to={tab.id}
+              replace
+              className={({ isActive }) =>
+                `flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border rounded-lg transition-all duration-200 shrink-0 cursor-pointer ${
+                  isActive
+                    ? "bg-white/5 border-white/10 text-white shadow-soft"
+                    : "bg-transparent border-transparent text-white/40 hover:text-white/70 hover:bg-white/[0.01]"
+                }`
+              }
             >
-              <Icon size={14} className={isActive ? "text-accent-400" : "text-white/40"} />
-              {tab.label}
-            </button>
+              {({ isActive }) => (
+                <>
+                  <Icon size={14} className={isActive ? "text-accent-400" : "text-white/40"} />
+                  {tab.label}
+                </>
+              )}
+            </NavLink>
           );
         })}
       </div>
 
       {/* ── Tab Content ── */}
       <div className="min-h-[30vh] sm:min-h-[40vh] pb-6">
-        {activeTab === "students" && <StudentsTab batch={batch} onAssign={() => { setAssignType("students"); setIsAssignModalOpen(true); }} onRemove={handleRemoveStudent} onEdit={setStudentToEdit} />}
-        {activeTab === "teachers" && (
-            <TeachersTab 
-              batch={batch} 
-              onAssign={() => { setAssignType("teachers"); setIsAssignModalOpen(true); }}
-              onRemove={handleRemoveTeacher}
-            />
-          )}
-
-          {activeTab === "subjects" && (
-            <SubjectsTab 
-              batch={batch} 
-              onAssign={() => setIsAssignSubjectModalOpen(true)}
-              onRemove={handleRemoveSubject}
-            />
-          )}
-
-          {activeTab === "attendance" && <AttendanceTab batch={batch} />}
-          
-          {activeTab === "performance" && (
-            <TestsTab
-              batchId={batchId}
-              managedSubjectNames={managedSubjectNames}
-              onAssign={() => setIsCreateTestModalOpen(true)}
-              onManageMarks={(testId, readOnly) => setMarksModal({ testId, readOnly })}
-            />
-          )}
-          
-          {activeTab === "assignments" && (
-            <AssignmentsTab
-              batch={batch}
-              managedSubjectNames={managedSubjectNames}
-              assignableSubjects={subjectsForCreateModal}
-            />
-          )}
-
-          {activeTab === "materials" && <MaterialsTab batch={batch} />}
-        </div>
+        <Routes>
+          <Route path="/" element={<Navigate to="students" replace />} />
+          <Route path="students" element={<StudentsTab batch={batch} onAssign={() => { setAssignType("students"); setIsAssignModalOpen(true); }} onRemove={handleRemoveStudent} onEdit={setStudentToEdit} />} />
+          <Route path="teachers" element={<TeachersTab batch={batch} onAssign={() => { setAssignType("teachers"); setIsAssignModalOpen(true); }} onRemove={handleRemoveTeacher} />} />
+          <Route path="subjects" element={<SubjectsTab batch={batch} onAssign={() => setIsAssignSubjectModalOpen(true)} onRemove={handleRemoveSubject} />} />
+          <Route path="attendance" element={<AttendanceTab batch={batch} />} />
+          <Route path="performance" element={<TestsTab batchId={batchId} managedSubjectNames={managedSubjectNames} onAssign={() => setIsCreateTestModalOpen(true)} onManageMarks={(testId, readOnly) => setMarksModal({ testId, readOnly })} />} />
+          <Route path="assignments" element={<AssignmentsTab batch={batch} managedSubjectNames={managedSubjectNames} assignableSubjects={subjectsForCreateModal} />} />
+          <Route path="materials" element={<MaterialsTab batch={batch} />} />
+        </Routes>
+      </div>
 
       {/* ── Assign Modal ── */}
       {isAssignModalOpen && (

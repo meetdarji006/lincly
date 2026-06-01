@@ -2,8 +2,9 @@ import { useState, useEffect } from "react";
 import { useStudentsQuery, useCreateStudentMutation, usePendingStudentsQuery, useApproveStudentMutation, useRejectStudentMutation, useDeleteStudentMutation } from "@/hooks/useStudents";
 import { useBatchesQuery } from "@/hooks/useBatches";
 import { useMyInstituteQuery, useGenerateInviteLinkMutation, useDeleteInviteLinkMutation } from "@/hooks/useInstitutes";
-import { UserPlus, ChevronRight, Search, X, ChevronLeft, Loader2, Link as LinkIcon, Check, XCircle, Trash2, Plus } from "lucide-react";
+import { UserPlus, ChevronRight, Search, X, ChevronLeft, Loader2, Link as LinkIcon, Check, XCircle, Trash2, Plus, Users } from "lucide-react";
 import StudentPerformancePanel from "./student-performance";
+import { EmptyState } from "@/components/EmptyState";
 import { toast } from "@/stores/toast-store";
 
 const LIMIT = 20;
@@ -169,16 +170,29 @@ export default function StudentsList() {
                 <span className="text-sm font-medium text-white/40">Loading students...</span>
               </div>
             ) : students.length === 0 ? (
-              <div className="p-8 text-center">
+              <div className="p-8">
                 {debouncedSearch ? (
-                  <>
-                    <p className="text-white/35 text-sm">No students match <span className="text-white font-medium">"{debouncedSearch}"</span></p>
-                    <button onClick={() => { setSearchInput(""); setPage(1); }} className="mt-2 text-xs text-white/50 hover:text-white hover:underline transition-colors">
-                      Clear search
-                    </button>
-                  </>
+                  <EmptyState 
+                    icon={Search}
+                    title="No students found"
+                    description={`No active students match the search term "${debouncedSearch}".`}
+                    action={
+                      <button onClick={() => { setSearchInput(""); setPage(1); }} className="px-4 py-2 bg-white/10 hover:bg-white/15 text-white rounded-lg text-sm font-medium transition-colors">
+                        Clear Search
+                      </button>
+                    }
+                  />
                 ) : (
-                  <p className="text-white/35 text-sm">No students found. Add one to get started.</p>
+                  <EmptyState 
+                    icon={Users}
+                    title="No students yet"
+                    description="You haven't added any students to your institute yet. Add your first student manually or invite them via link."
+                    action={
+                      <button onClick={() => setIsModalOpen(true)} className="px-4 py-2 bg-white hover:bg-white/90 text-black rounded-lg text-sm font-medium transition-colors flex items-center gap-2 mx-auto">
+                        <UserPlus size={16} /> Add First Student
+                      </button>
+                    }
+                  />
                 )}
               </div>
             ) : (
@@ -331,7 +345,8 @@ export default function StudentsList() {
               <p className="text-white/35 text-sm">No pending join requests.</p>
             </div>
           ) : (
-            <table className="w-full text-left border-collapse hidden sm:table">
+            <>
+              <table className="w-full text-left border-collapse hidden sm:table">
               <thead>
                 <tr className="border-b border-white/8 bg-white/[0.01]">
                   <th className="px-5 py-3 text-xs font-semibold text-white/35 uppercase tracking-wider">Requested By</th>
@@ -415,9 +430,10 @@ export default function StudentsList() {
                 </div>
               ))}
             </div>
+            </>
           )}
         </div>
-        </div>
+      </div>
       )}
 
       {selectedStudent && (

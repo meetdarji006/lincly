@@ -8,6 +8,7 @@ import {
 
 import { useLogoutMutation } from "@/hooks/useAuth";
 import { getSubscriptionAPI } from "@/api/payments";
+import { CommandPalette } from "@/components/CommandPalette";
 
 const NAV_ITEMS = [
   { to: "/dashboard",              label: "Overview",     icon: LayoutDashboard, end: true },
@@ -101,6 +102,7 @@ export default function Dashboard() {
 
   return (
     <div className="h-screen bg-black flex overflow-hidden">
+      <CommandPalette />
       {/* Mobile Header */}
       <div className="fixed top-0 left-0 right-0 z-40 bg-black/95 backdrop-blur-md border-b border-white/5 flex items-center justify-between px-4 py-3 lg:hidden">
         <Link to="/"><LinclyLogo size={32} /></Link>

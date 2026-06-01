@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTeachersQuery, useCreateTeacherMutation } from "@/hooks/useTeachers";
-import { UserPlus, Loader2 } from "lucide-react";
+import { UserPlus, Loader2, UserCog } from "lucide-react";
+import { EmptyState } from "@/components/EmptyState";
 
 export default function TeachersList() {
   const { data: teachers = [], isLoading } = useTeachersQuery();
@@ -40,7 +41,18 @@ export default function TeachersList() {
             <span className="text-sm font-medium text-white/40">Loading teachers…</span>
           </div>
         ) : teachers.length === 0 ? (
-          <div className="p-8 text-center text-white/35 text-sm">No teachers found. Add one to get started.</div>
+          <div className="p-8">
+            <EmptyState 
+              icon={UserCog}
+              title="No teachers yet"
+              description="You haven't added any teachers to your institute yet. Add a teacher manually to start assigning them to batches."
+              action={
+                <button onClick={() => setIsModalOpen(true)} className="px-4 py-2 bg-white hover:bg-white/90 text-black rounded-lg text-sm font-medium transition-colors flex items-center gap-2 mx-auto">
+                  <UserPlus size={16} /> Add First Teacher
+                </button>
+              }
+            />
+          </div>
         ) : (
           <>
             <table className="w-full text-left border-collapse hidden sm:table">

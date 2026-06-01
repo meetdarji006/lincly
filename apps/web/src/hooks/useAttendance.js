@@ -30,8 +30,26 @@ export const useSaveAttendanceMutation = () => {
       });
       return response;
     },
-    onSuccess: (_, { batchId, date }) => {
-      queryClient.invalidateQueries(["attendance", batchId, date]);
+    onMutate: async ({ batchId, date, records }) => {
+      await queryClient.cancelQueries({ queryKey: ["attendance", batchId, date] });
+      const previous = queryClient.getQueryData(["attendance", batchId, date]);
+      
+      queryClient.setQueryData(["attendance", batchId, date], (old) => {
+        const oldArray = Array.isArray(old) ? old : Array.isArray(old?.records) ? old.records : Array.isArray(old?.data) ? old.data : [];
+        const newMap = new Map(oldArray.map(r => [r.studentId, r]));
+        records.forEach(r => newMap.set(r.studentId, { studentId: r.studentId, status: r.status }));
+        return Array.from(newMap.values());
+      });
+
+      return { previous };
+    },
+    onError: (err, variables, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(["attendance", variables.batchId, variables.date], context.previous);
+      }
+    },
+    onSettled: (_, __, { batchId, date }) => {
+      queryClient.invalidateQueries({ queryKey: ["attendance", batchId, date] });
     },
   });
 };
