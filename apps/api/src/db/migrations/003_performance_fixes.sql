@@ -10,12 +10,6 @@ ALTER TABLE students
   ALTER COLUMN parent_phone DROP NOT NULL,
   ALTER COLUMN standard     DROP NOT NULL;
 
--- ── Fix #4: Functional index for to_char(date, 'YYYY-MM') queries ──────────
--- findAvailableAttendanceMonths groups by to_char(date, 'YYYY-MM') but the
--- regular date index can't be used on a function expression. This functional
--- index enables index-only scans for the month-listing query.
-CREATE INDEX IF NOT EXISTS idx_attendance_student_month
-  ON attendance (student_id, institute_id, to_char(date, 'YYYY-MM') DESC);
 
 -- ── Fix #2: Covering index combining institute_id + approval_status + is_active
 -- Queries that filter on both conditions can use this single index instead of
