@@ -12,6 +12,20 @@ export default class ErrorBoundary extends Component {
   }
 
   static getDerivedStateFromError(error) {
+    // Vite chunk loading error due to a new deployment
+    if (
+      error.message &&
+      (error.message.includes("Failed to fetch dynamically imported module") ||
+       error.message.includes("Importing a module script failed"))
+    ) {
+      if (!sessionStorage.getItem("chunk_reload")) {
+        sessionStorage.setItem("chunk_reload", "true");
+        window.location.reload();
+      }
+    } else {
+      sessionStorage.removeItem("chunk_reload");
+    }
+
     return { hasError: true, error };
   }
 
