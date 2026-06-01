@@ -3,7 +3,7 @@
   "ui": "tui",
   "tasks": {
     "dev": { "cache": false, "persistent": true },
-    "build": { "dependsOn": ["^build"], "outputs": [] },
+    "build": { "dependsOn": ["^build"], "outputs": ["dist/**", ".next/**", "build/**", "public/dist/**"] },
     "lint": {},
     "db:generate": { "cache": false },
     "db:migrate": { "cache": false },
