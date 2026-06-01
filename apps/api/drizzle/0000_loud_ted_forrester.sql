@@ -4,12 +4,14 @@ CREATE TABLE "institutes" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"name" varchar(255) NOT NULL,
 	"domain" varchar(255),
+	"invite_code" varchar(20),
 	"logo_url" varchar(1024),
 	"brand_color" varchar(7),
 	"tagline" varchar(255),
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "institutes_domain_unique" UNIQUE("domain")
+	CONSTRAINT "institutes_domain_unique" UNIQUE("domain"),
+	CONSTRAINT "institutes_invite_code_unique" UNIQUE("invite_code")
 );
 --> statement-breakpoint
 CREATE TABLE "users" (
@@ -32,12 +34,13 @@ CREATE TABLE "students" (
 	"institute_id" uuid NOT NULL,
 	"user_id" uuid NOT NULL,
 	"phone" varchar(20) NOT NULL,
-	"parent_name" varchar(100) NOT NULL,
-	"parent_phone" varchar(20) NOT NULL,
-	"standard" varchar(20) NOT NULL,
+	"parent_name" varchar(100),
+	"parent_phone" varchar(20),
+	"standard" varchar(20),
 	"address" text,
 	"date_of_birth" date,
 	"is_active" boolean DEFAULT true NOT NULL,
+	"approval_status" varchar(20) DEFAULT 'approved' NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
@@ -300,6 +303,7 @@ CREATE INDEX "idx_users_institute_id" ON "users" USING btree ("institute_id");--
 CREATE INDEX "idx_users_role_institute" ON "users" USING btree ("role","institute_id");--> statement-breakpoint
 CREATE INDEX "idx_students_user_id" ON "students" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "idx_students_institute_active" ON "students" USING btree ("institute_id","is_active");--> statement-breakpoint
+CREATE INDEX "idx_students_institute_approval" ON "students" USING btree ("institute_id","approval_status");--> statement-breakpoint
 CREATE UNIQUE INDEX "uq_students_user_institute" ON "students" USING btree ("user_id","institute_id");--> statement-breakpoint
 CREATE INDEX "idx_teachers_user_id" ON "teachers" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "idx_teachers_institute_id" ON "teachers" USING btree ("institute_id");--> statement-breakpoint

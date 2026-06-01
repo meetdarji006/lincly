@@ -1,1 +1,0 @@
-CREATE INDEX "idx_students_institute_approval" ON "students" USING btree ("institute_id","approval_status");

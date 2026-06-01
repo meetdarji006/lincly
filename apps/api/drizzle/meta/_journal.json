@@ -5,22 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1780232470388,
-      "tag": "0000_purple_omega_flight",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1780241077781,
-      "tag": "0001_silly_harpoon",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1780242297053,
-      "tag": "0002_mute_silver_samurai",
+      "when": 1780285468609,
+      "tag": "0000_loud_ted_forrester",
       "breakpoints": true
     }
   ]

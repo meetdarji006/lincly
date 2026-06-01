@@ -1,5 +1,5 @@
 {
-  "id": "e1ec8e8a-59fb-4c5c-a16a-29104135888e",
+  "id": "62b463a9-b882-4eaf-978f-a125518b76e1",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -24,6 +24,12 @@
         "domain": {
           "name": "domain",
           "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "invite_code": {
+          "name": "invite_code",
+          "type": "varchar(20)",
           "primaryKey": false,
           "notNull": false
         },
@@ -69,6 +75,13 @@
           "nullsNotDistinct": false,
           "columns": [
             "domain"
+          ]
+        },
+        "institutes_invite_code_unique": {
+          "name": "institutes_invite_code_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "invite_code"
           ]
         }
       },
@@ -269,19 +282,19 @@
           "name": "parent_name",
           "type": "varchar(100)",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "parent_phone": {
           "name": "parent_phone",
           "type": "varchar(20)",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "standard": {
           "name": "standard",
           "type": "varchar(20)",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "address": {
           "name": "address",
@@ -301,6 +314,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": true
+        },
+        "approval_status": {
+          "name": "approval_status",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'approved'"
         },
         "created_at": {
           "name": "created_at",
@@ -344,6 +364,27 @@
             },
             {
               "expression": "is_active",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_students_institute_approval": {
+          "name": "idx_students_institute_approval",
+          "columns": [
+            {
+              "expression": "institute_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "approval_status",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
