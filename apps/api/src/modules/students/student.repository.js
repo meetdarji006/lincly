@@ -43,6 +43,23 @@ export async function findStudentByInstitute(studentId, instituteId) {
   return student || null;
 }
 
+export async function findStudentWithUserByInstitute(studentId, instituteId) {
+  const [row] = await db
+    .select({
+      id: students.id,
+      userId: students.userId,
+      instituteId: students.instituteId,
+      approvalStatus: students.approvalStatus,
+      name: users.name,
+      email: users.email,
+    })
+    .from(students)
+    .innerJoin(users, eq(students.userId, users.id))
+    .where(and(eq(students.id, studentId), eq(students.instituteId, instituteId)));
+  return row || null;
+}
+
+
 export async function updateStudentAndUser({ studentId, userId, userUpdates, studentUpdates }) {
   await db.transaction(async (tx) => {
     if (Object.keys(userUpdates).length > 0) {
@@ -273,6 +290,14 @@ export async function approveStudent(studentId, userId) {
 }
 
 export async function rejectStudent(studentId, userId) {
+  await db.transaction(async (tx) => {
+    await tx.delete(batchStudents).where(eq(batchStudents.studentId, studentId));
+    await tx.delete(students).where(eq(students.id, studentId));
+    await tx.delete(users).where(eq(users.id, userId));
+  });
+}
+
+export async function deleteStudentProfile(studentId, userId) {
   await db.transaction(async (tx) => {
     await tx.delete(batchStudents).where(eq(batchStudents.studentId, studentId));
     await tx.delete(students).where(eq(students.id, studentId));

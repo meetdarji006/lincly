@@ -5,7 +5,7 @@ import { authMiddleware } from "../../middleware/auth.js";
 import { planGuard } from "../../middleware/plan-guard.js";
 import { requireBatchAccess } from "../../middleware/batch-auth.js";
 import { roleGuard } from "../../middleware/role-guard.js";
-import { createStudent, getStudents, updateStudent, getBatchStudents, getPendingStudents, approveStudentRequest, rejectStudentRequest } from "./student.controller.js";
+import { createStudent, getStudents, updateStudent, getBatchStudents, getPendingStudents, approveStudentRequest, rejectStudentRequest, deleteStudentHandler } from "./student.controller.js";
 
 export const studentRouter = Router();
 studentRouter.param("batchId", validateUUIDParam);
@@ -19,3 +19,4 @@ studentRouter.post("/:studentId/approve", roleGuard("owner"), approveStudentRequ
 studentRouter.post("/:studentId/reject", roleGuard("owner"), rejectStudentRequest);
 studentRouter.get("/batches/:batchId", requireBatchAccess, getBatchStudents);
 studentRouter.patch("/:studentId", roleGuard("owner"), updateStudent);
+studentRouter.delete("/:studentId", roleGuard("owner"), deleteStudentHandler);

@@ -3,7 +3,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { LinclyLogo } from "@lincly/ui-kit";
 import {
-  LayoutDashboard, Users, UserCog, BookOpen, IndianRupee,  LogOut, Menu, X, CreditCard, ArrowUpRight, History, Plug2, MessageSquare
+  LayoutDashboard, Users, UserCog, BookOpen, IndianRupee,  LogOut, Menu, X, CreditCard, ArrowUpRight, History, Plug2, MessageSquare, Loader2
 } from "lucide-react";
 
 import { useLogoutMutation } from "@/hooks/useAuth";
@@ -33,6 +33,7 @@ export default function Dashboard() {
   // PWA Installation Prompts and State
   const [installPromptEvent, setInstallPromptEvent] = useState(null);
   const [isAppInstalled, setIsAppInstalled] = useState(false);
+  const [isInstalling, setIsInstalling] = useState(false);
 
   useEffect(() => {
     // Check standalone mode (PWA runs in separate container window already)
@@ -62,12 +63,21 @@ export default function Dashboard() {
   }, []);
 
   const handleInstallApp = async () => {
-    if (!installPromptEvent) return;
-    installPromptEvent.prompt();
-    const { outcome } = await installPromptEvent.userChoice;
-    if (outcome === "accepted") {
-      setInstallPromptEvent(null);
-      setIsAppInstalled(true);
+    setIsInstalling(true);
+    if (installPromptEvent) {
+      installPromptEvent.prompt();
+      const { outcome } = await installPromptEvent.userChoice;
+      if (outcome === "accepted") {
+        setInstallPromptEvent(null);
+        setIsAppInstalled(true);
+      }
+      setIsInstalling(false);
+    } else {
+      // Small artificial delay for UX so they see the loading state
+      setTimeout(() => {
+        toast.info("To install on mobile, tap 'Share' then 'Add to Home Screen'. On desktop, look for the install icon in your URL bar.");
+        setIsInstalling(false);
+      }, 600);
     }
   };
 
@@ -203,15 +213,25 @@ export default function Dashboard() {
           })}
         </nav>
 
-        {/* PWA Download Button - hidden if already installed or prompt not loaded */}
-        {!isAppInstalled && installPromptEvent && (
+        {/* PWA Download Button - always shown if not in standalone mode */}
+        {!isAppInstalled && (
           <div className="px-4 mb-2">
             <button
               onClick={handleInstallApp}
-              className="flex items-center justify-center gap-2 px-3 py-2 w-full rounded-lg text-xs font-semibold bg-white text-black hover:bg-white/90 active:scale-95 transition-all shadow-md cursor-pointer"
+              disabled={isInstalling}
+              className="flex items-center justify-center gap-2 px-3 py-2 w-full rounded-lg text-xs font-semibold bg-white text-black hover:bg-white/90 active:scale-95 transition-all shadow-md cursor-pointer disabled:opacity-80 disabled:cursor-not-allowed"
             >
-              <ArrowUpRight size={13} className="rotate-45" />
-              Install Lincly App
+              {isInstalling ? (
+                <>
+                  <Loader2 size={13} className="animate-spin" />
+                  Installing...
+                </>
+              ) : (
+                <>
+                  <ArrowUpRight size={13} className="rotate-45" />
+                  Install Lincly App
+                </>
+              )}
             </button>
           </div>
         )}

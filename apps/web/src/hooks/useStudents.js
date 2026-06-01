@@ -1,5 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createStudentAPI, getStudentsAPI, updateStudentAPI, getBatchStudentsAPI, getPendingStudentsAPI, approveStudentAPI, rejectStudentAPI } from "@/api/students";
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { createStudentAPI, getStudentsAPI, updateStudentAPI, getBatchStudentsAPI, getPendingStudentsAPI, approveStudentAPI, rejectStudentAPI, deleteStudentAPI } from "@/api/students";
 import { toast } from "@/stores/toast-store";
 
 export const useStudentsQuery = ({ search = "", page = 1, limit = 20 } = {}) => {
@@ -12,7 +12,7 @@ export const useStudentsQuery = ({ search = "", page = 1, limit = 20 } = {}) => 
       totalPages: data.totalPages ?? 1,
       page:       data.page       ?? page,
     }),
-    placeholderData: (prev) => prev, // keep previous data while fetching next page
+    placeholderData: keepPreviousData,
     staleTime: 30_000, // 30s
   });
 };
@@ -25,6 +25,8 @@ export const useCreateStudentMutation = () => {
     onSuccess: () => {
       toast.success("Student created successfully");
       queryClient.invalidateQueries({ queryKey: ["students"] });
+      queryClient.invalidateQueries({ queryKey: ["batch-students"] });
+      queryClient.invalidateQueries({ queryKey: ["batch-detail"] });
     },
     onError: (error) => {
       const message = error.response?.data?.error?.message || "Failed to create student";
@@ -61,7 +63,7 @@ export const useBatchStudentsQuery = ({ batchId, search = "", page = 1, limit = 
       totalPages: data.totalPages ?? 1,
       page: data.page ?? page,
     }),
-    placeholderData: (prev) => prev,
+    placeholderData: keepPreviousData,
     staleTime: 30_000,
     enabled: !!batchId,
   });
@@ -105,6 +107,22 @@ export const useRejectStudentMutation = () => {
     },
     onError: (error) => {
       toast.error(error.response?.data?.error?.message || "Failed to reject student");
+    },
+  });
+};
+
+export const useDeleteStudentMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteStudentAPI,
+    onSuccess: () => {
+      toast.success("Student deleted successfully");
+      queryClient.invalidateQueries({ queryKey: ["students"] });
+      queryClient.invalidateQueries({ queryKey: ["batch-students"] });
+      queryClient.invalidateQueries({ queryKey: ["batch-detail"] });
+    },
+    onError: (error) => {
+      toast.error(error.response?.data?.error?.message || "Failed to delete student");
     },
   });
 };

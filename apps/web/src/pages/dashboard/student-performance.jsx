@@ -246,10 +246,10 @@ export default function StudentPerformancePanel({ studentId, studentName, onClos
                 </div>
 
                 {/* Composite ring */}
-                <div className="shrink-0 flex flex-col items-center gap-1">
-                  <RadialRing percentage={compositeScore} size={88} stroke={8} />
+                <div className="shrink-0 flex flex-col items-center gap-1 mt-1 sm:mt-0">
+                  <RadialRing percentage={compositeScore} size={80} stroke={8} />
                   <span
-                    className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
+                    className="text-[10px] font-semibold px-2 py-0.5 rounded-full mt-1"
                     style={{
                       color: getScoreColor(compositeScore),
                       background: `${getScoreColor(compositeScore)}15`,
@@ -261,7 +261,7 @@ export default function StudentPerformancePanel({ studentId, studentName, onClos
               </div>
 
               {/* ── KPI Cards ── */}
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <KpiCard
                   icon={User}
                   label="Attendance"
@@ -313,8 +313,8 @@ export default function StudentPerformancePanel({ studentId, studentName, onClos
                   <p className="text-sm text-text-muted italic">No test scores recorded yet.</p>
                 ) : (
                   <div className="rounded-xl border border-border overflow-hidden">
-                    {/* Header */}
-                    <div className="grid grid-cols-[1fr_auto_auto_90px] gap-2 px-4 py-2 bg-surface border-b border-border">
+                    {/* Header (Desktop only) */}
+                    <div className="hidden sm:grid grid-cols-[1fr_auto_auto_90px] gap-2 px-4 py-2 bg-surface border-b border-border">
                       <span className="text-[11px] font-semibold text-text-muted uppercase tracking-wider">Test</span>
                       <span className="text-[11px] font-semibold text-text-muted uppercase tracking-wider text-right">Batch</span>
                       <span className="text-[11px] font-semibold text-text-muted uppercase tracking-wider text-right">Score</span>
@@ -325,16 +325,28 @@ export default function StudentPerformancePanel({ studentId, studentName, onClos
                       {tests.byTest.map((t) => {
                         const color = getScoreColor(t.percentage);
                         return (
-                          <div key={t.testId} className="grid grid-cols-[1fr_auto_auto_90px] gap-2 px-4 py-3 items-center hover:bg-white/2 transition-colors">
+                          <div key={t.testId} className="flex flex-col sm:grid sm:grid-cols-[1fr_auto_auto_90px] gap-2 sm:gap-2 px-4 py-3 sm:items-center hover:bg-white/2 transition-colors">
                             <div className="min-w-0">
                               <p className="text-sm font-medium text-text-primary truncate">{t.title}</p>
-                              <p className="text-xs text-text-muted">{t.subject} · {t.date}</p>
+                              <p className="text-xs text-text-muted">{t.subject} · {t.date} <span className="sm:hidden">· {t.batchName}</span></p>
                             </div>
-                            <span className="text-xs text-text-muted whitespace-nowrap">{t.batchName}</span>
-                            <span className="text-sm text-text-secondary font-medium text-right whitespace-nowrap">
+                            
+                            {/* Mobile Score Row */}
+                            <div className="flex sm:hidden items-center justify-between mt-1">
+                              <span className="text-sm text-text-secondary font-medium">
+                                Score: {t.score}/{t.maxMarks}
+                              </span>
+                              <span className="text-sm font-semibold" style={{ color }}>
+                                {t.percentage}%
+                              </span>
+                            </div>
+
+                            {/* Desktop columns */}
+                            <span className="hidden sm:block text-xs text-text-muted whitespace-nowrap text-right">{t.batchName}</span>
+                            <span className="hidden sm:block text-sm text-text-secondary font-medium text-right whitespace-nowrap">
                               {t.score}/{t.maxMarks}
                             </span>
-                            <div className="flex items-center gap-2 justify-end">
+                            <div className="hidden sm:flex items-center gap-2 justify-end">
                               <div className="h-1.5 w-12 bg-white/5 rounded-full overflow-hidden">
                                 <div className="h-full rounded-full" style={{ width: `${t.percentage}%`, background: color }} />
                               </div>
@@ -373,7 +385,7 @@ export default function StudentPerformancePanel({ studentId, studentName, onClos
 
               {/* ── Overall Score ── */}
               <div
-                className="rounded-xl p-5 border flex items-center gap-6"
+                className="rounded-xl p-5 border flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left"
                 style={{ background: "rgba(99,102,241,0.06)", borderColor: "rgba(99,102,241,0.2)" }}
               >
                 <RadialRing percentage={compositeScore} size={110} stroke={10} />

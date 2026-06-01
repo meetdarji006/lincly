@@ -13,6 +13,7 @@ import { users } from "../../db/schema/users.js";
 import {
   createStudentProfile,
   findStudentByInstitute,
+  findStudentWithUserByInstitute,
   findUserByEmail,
   listStudentsWithBatches,
   updateStudentAndUser,
@@ -21,6 +22,7 @@ import {
   listBatchStudentsPage,
   listPendingStudents as listPendingStudentsRepo,
   rejectStudent as rejectStudentRepo,
+  deleteStudentProfile,
 } from "./student.repository.js";
 
 export async function createStudent({ user, payload }) {
@@ -139,7 +141,7 @@ export async function listPendingStudents(instituteId, batchId) {
 
 export async function approveStudent(user, studentId) {
   const instituteId = requireInstituteId(user);
-  const student = await findStudentByInstitute(studentId, instituteId);
+  const student = await findStudentWithUserByInstitute(studentId, instituteId);
   if (!student) throw new NotFoundError("Student not found");
   if (student.approvalStatus === "approved") throw new ConflictError("Student is already approved");
 
@@ -156,12 +158,24 @@ export async function approveStudent(user, studentId) {
   });
 
   invalidateMeCache(student.userId);
+  return { studentName: student.name, email: student.email };
 }
 
 export async function rejectStudent(user, studentId) {
   const instituteId = requireInstituteId(user);
-  const student = await findStudentByInstitute(studentId, instituteId);
+  const student = await findStudentWithUserByInstitute(studentId, instituteId);
   if (!student) throw new NotFoundError("Student not found");
 
   await rejectStudentRepo(studentId, student.userId);
+  return { studentName: student.name, email: student.email };
+}
+
+export async function deleteStudent({ user, studentId }) {
+  const instituteId = requireInstituteId(user);
+  const student = await findStudentWithUserByInstitute(studentId, instituteId);
+  if (!student) throw new NotFoundError("Student not found");
+
+  await deleteStudentProfile(studentId, student.userId);
+  invalidateMeCache(student.userId);
+  return { studentName: student.name, email: student.email };
 }

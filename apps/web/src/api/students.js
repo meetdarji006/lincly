@@ -43,3 +43,8 @@ export const rejectStudentAPI = async (studentId) => {
   const response = await apiClient.post(`/students/${studentId}/reject`);
   return response.data;
 };
+
+export const deleteStudentAPI = async (studentId) => {
+  const response = await apiClient.delete(`/students/${studentId}`);
+  return response.data;
+};

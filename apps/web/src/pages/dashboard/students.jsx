@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useStudentsQuery, useCreateStudentMutation, usePendingStudentsQuery, useApproveStudentMutation, useRejectStudentMutation } from "@/hooks/useStudents";
+import { useStudentsQuery, useCreateStudentMutation, usePendingStudentsQuery, useApproveStudentMutation, useRejectStudentMutation, useDeleteStudentMutation } from "@/hooks/useStudents";
 import { useBatchesQuery } from "@/hooks/useBatches";
 import { useMyInstituteQuery, useGenerateInviteLinkMutation, useDeleteInviteLinkMutation } from "@/hooks/useInstitutes";
 import { UserPlus, ChevronRight, Search, X, ChevronLeft, Loader2, Link as LinkIcon, Check, XCircle, Trash2, Plus } from "lucide-react";
@@ -41,6 +41,7 @@ export default function StudentsList() {
   const { data: pendingStudents = [], isLoading: isLoadingPending } = usePendingStudentsQuery(pendingBatchId || undefined);
   const { mutate: approveStudent, isPending: isApproving } = useApproveStudentMutation();
   const { mutate: rejectStudent, isPending: isRejecting } = useRejectStudentMutation();
+  const { mutate: deleteStudent, isPending: isDeleting } = useDeleteStudentMutation();
   const { mutate: generateInviteLink, isPending: isGeneratingInvite } = useGenerateInviteLinkMutation();
   const { mutate: deleteInviteLink, isPending: isDeletingInvite } = useDeleteInviteLinkMutation();
 
@@ -70,6 +71,12 @@ export default function StudentsList() {
     const url = `${window.location.origin}/join/${institute.inviteCode}`;
     navigator.clipboard.writeText(url);
     toast.success("Invite link copied to clipboard!");
+  };
+
+  const handleDeleteStudent = (e, studentId) => {
+    e.stopPropagation();
+    if (!confirm("Are you sure you want to permanently delete this student? This cannot be undone.")) return;
+    deleteStudent(studentId);
   };
 
   return (
@@ -215,12 +222,70 @@ export default function StudentsList() {
                         <td className="px-5 py-3.5 text-sm text-white/50">{student.phone}</td>
                         <td className="px-5 py-3.5 text-sm text-white/50">{student.parentPhone}</td>
                         <td className="px-5 py-3.5">
-                          <ChevronRight size={15} className="text-white/20 group-hover:text-white/50 transition-colors" />
+                          <div className="flex items-center gap-2 justify-end">
+                            <button
+                              onClick={(e) => handleDeleteStudent(e, student.id)}
+                              disabled={isDeleting}
+                              title="Delete student"
+                              className="p-1.5 rounded-lg text-white/20 hover:text-red-400 hover:bg-red-500/10 transition-colors opacity-0 group-hover:opacity-100"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                            <ChevronRight size={15} className="text-white/20 group-hover:text-white/50 transition-colors" />
+                          </div>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
+
+                {/* Mobile card list — always shows delete button (no hover on touch) */}
+                <div className="sm:hidden divide-y divide-white/5">
+                  {students.map((student) => (
+                    <div
+                      key={student.id}
+                      className="flex items-center justify-between px-4 py-3.5 hover:bg-white/[0.015] transition-colors"
+                    >
+                      <div
+                        className="flex-1 min-w-0 cursor-pointer"
+                        onClick={() => setSelectedStudent({ id: student.id, name: student.name })}
+                      >
+                        <div className="text-sm text-white font-medium truncate">{student.name}</div>
+                        <div className="text-xs text-white/35 mt-0.5 truncate">{student.email}</div>
+                        <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                          {student.standard && (
+                            <span className="text-[10px] text-white/40">{student.standard}</span>
+                          )}
+                          {student.batches?.length > 0 ? (
+                            student.batches.map(b => (
+                              <span key={b.id} className="px-1.5 py-0.5 text-[10px] font-semibold bg-white/10 text-white/60 border border-white/10 rounded-md whitespace-nowrap">
+                                {b.name}
+                              </span>
+                            ))
+                          ) : (
+                            <span className="text-[10px] text-white/25 italic">Unassigned</span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 ml-3 shrink-0">
+                        <button
+                          onClick={(e) => handleDeleteStudent(e, student.id)}
+                          disabled={isDeleting}
+                          title="Delete student"
+                          className="p-2 rounded-lg text-white/30 hover:text-red-400 hover:bg-red-500/10 active:bg-red-500/20 transition-colors"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                        <ChevronRight
+                          size={15}
+                          className="text-white/20"
+                          onClick={() => setSelectedStudent({ id: student.id, name: student.name })}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
                 {totalPages > 1 && (
                   <div className="flex items-center justify-between px-5 py-3 border-t border-white/8 bg-white/[0.01]">
                     <button disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white/50 hover:text-white hover:bg-white/5 rounded-lg disabled:opacity-40 transition-colors"><ChevronLeft size={14} />Previous</button>
@@ -273,6 +338,7 @@ export default function StudentsList() {
                   <th className="px-5 py-3 text-xs font-semibold text-white/35 uppercase tracking-wider">Requested Batch</th>
                   <th className="px-5 py-3 text-xs font-semibold text-white/35 uppercase tracking-wider">Standard</th>
                   <th className="px-5 py-3 text-xs font-semibold text-white/35 uppercase tracking-wider">Phone</th>
+                  <th className="px-5 py-3 text-xs font-semibold text-white/35 uppercase tracking-wider">Parent Phone</th>
                   <th className="px-5 py-3 text-xs font-semibold text-white/35 uppercase tracking-wider text-right">Actions</th>
                 </tr>
               </thead>
@@ -290,6 +356,7 @@ export default function StudentsList() {
                     </td>
                     <td className="px-5 py-3.5 text-sm text-white/50">{req.standard}</td>
                     <td className="px-5 py-3.5 text-sm text-white/50">{req.phone}</td>
+                    <td className="px-5 py-3.5 text-sm text-white/50">{req.parentPhone}</td>
                     <td className="px-5 py-3.5 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <button
@@ -312,6 +379,42 @@ export default function StudentsList() {
                 ))}
               </tbody>
             </table>
+            
+            <div className="sm:hidden divide-y divide-white/5">
+              {pendingStudents.map((req) => (
+                <div key={req.id} className="p-4 hover:bg-white/[0.015] transition-colors">
+                  <div className="flex justify-between items-start mb-2">
+                    <div>
+                      <div className="text-sm text-white font-medium">{req.name}</div>
+                      <div className="text-xs text-white/35 mt-0.5">{req.email}</div>
+                    </div>
+                    <span className="px-2 py-0.5 text-[10px] font-semibold bg-white/10 text-white/70 border border-white/10 rounded-md">
+                      {req.batchName || "N/A"}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3 mt-3 text-xs text-white/50">
+                    {req.standard && <span>Std: {req.standard}</span>}
+                    {req.phone && <span>Ph: {req.phone}</span>}
+                  </div>
+                  <div className="flex items-center gap-2 mt-4 pt-4 border-t border-white/5">
+                    <button
+                      onClick={() => rejectStudent(req.id)}
+                      disabled={isApproving || isRejecting}
+                      className="flex-1 py-2 flex justify-center items-center gap-1.5 rounded-lg border border-red-500/20 text-red-400 hover:bg-red-500/10 text-xs font-medium transition-colors"
+                    >
+                      <XCircle size={14} /> Reject
+                    </button>
+                    <button
+                      onClick={() => approveStudent(req.id)}
+                      disabled={isApproving || isRejecting}
+                      className="flex-1 py-2 flex justify-center items-center gap-1.5 rounded-lg bg-white text-black hover:bg-white/90 text-xs font-medium transition-colors"
+                    >
+                      <Check size={14} /> Approve
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
         </div>
         </div>

@@ -161,7 +161,11 @@ export async function getMe(userId) {
   return meCache.getOrBuild(userId, async () => {
     const user = await findUserById(userId);
     if (!user || !user.isActive) throw new UnauthorizedError("User not found or inactive");
-    return withoutPasswordHash(user);
+    const safeUser = withoutPasswordHash(user);
+    if (safeUser.role === ROLES.TEACHER) {
+      safeUser.teacherId = await findTeacherIdByUserId(user.id);
+    }
+    return safeUser;
   });
 }
 

@@ -126,7 +126,7 @@ export function AttendanceTab({ batch }) {
             {batch.students?.length || 0}
           </span>
         </div>
-        
+
         <div className="flex items-center gap-3">
           <input
             type="date"
@@ -194,11 +194,10 @@ export function AttendanceTab({ batch }) {
           </div>
           <button
             onClick={() => setShowUnmarkedOnly((v) => !v)}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all cursor-pointer shadow-soft whitespace-nowrap ${
-              showUnmarkedOnly
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all cursor-pointer shadow-soft whitespace-nowrap ${showUnmarkedOnly
                 ? "bg-amber-500/10 text-amber-400 border-amber-500/20"
                 : "bg-white/5 text-white/40 border-white/5 hover:bg-white/10 hover:text-white/60"
-            }`}
+              }`}
           >
             {showUnmarkedOnly ? "Unmarked only ✕" : "Unmarked only"}
           </button>
@@ -217,14 +216,14 @@ export function AttendanceTab({ batch }) {
         <div ref={parentRef} className="max-w-full overflow-x-hidden overflow-y-auto h-[400px]">
           <div className="w-full min-w-0">
             {/* Table Header */}
-            <div className="flex flex-col gap-1 px-5 py-3 border-b border-white/5 bg-white/[0.02] backdrop-blur sticky top-0 z-10 sm:flex-row sm:items-center sm:gap-0">
+            <div className="flex flex-row items-center justify-between px-4 sm:px-5 py-3 border-b border-white/5 bg-white/[0.02] backdrop-blur sticky top-0 z-10 sm:flex-row sm:items-center sm:gap-0">
               <div className="flex-1 min-w-0 text-xs font-semibold text-white/40 uppercase tracking-wider">
                 Student Name
                 {(search || showUnmarkedOnly) && (
                   <span className="ml-2 normal-case font-normal text-accent-400">({filteredStudents.length}/{stats.total})</span>
                 )}
               </div>
-              <div className="text-xs font-semibold text-white/40 uppercase tracking-wider text-left sm:w-48 sm:text-right">
+              <div className="text-xs font-semibold text-white/40 uppercase tracking-wider text-right w-auto sm:w-48 shrink-0">
                 Status
               </div>
             </div>
@@ -236,34 +235,32 @@ export function AttendanceTab({ batch }) {
                 return (
                   <div
                     key={s.id}
-                    className="flex flex-col gap-2 px-5 py-3 border-b border-white/5 hover:bg-white/[0.01] transition-colors absolute top-0 left-0 w-full max-w-full box-border sm:flex-row sm:items-center sm:gap-0 sm:py-2"
+                    className="flex flex-row items-center justify-between gap-2 px-4 sm:px-5 py-2 border-b border-white/5 hover:bg-white/[0.01] transition-colors absolute top-0 left-0 w-full max-w-full box-border"
                     style={{
                       height: `${virtualRow.size}px`,
                       transform: `translateY(${virtualRow.start}px)`,
                     }}
                   >
-                    <div className="flex-1 min-w-0 text-sm text-white font-semibold truncate sm:pr-4">
+                    <div className="flex-1 min-w-0 text-sm text-white font-semibold truncate pr-2 sm:pr-4">
                       <span className="text-white/20 mr-2 font-normal tabular-nums select-none">{virtualRow.index + 1}.</span>
                       {s.name}
                     </div>
-                    <div className="flex w-full min-w-0 gap-2 sm:w-48 sm:shrink-0 sm:justify-end [&>button]:min-h-[36px] [&>button]:flex-1 sm:[&>button]:min-h-0 sm:[&>button]:flex-none sm:[&>button]:min-w-0">
+                    <div className="flex shrink-0 gap-1.5 sm:gap-2 w-auto sm:w-48 justify-end">
                       <button
                         onClick={() => handleStatusChange(s.id, "present")}
-                        className={`px-3.5 py-1 text-xs font-semibold rounded-full transition-all border cursor-pointer ${
-                          localAttendance[s.id] === "present"
+                        className={`px-2.5 sm:px-3.5 py-1 text-[11px] sm:text-xs font-semibold rounded-full transition-all border cursor-pointer ${localAttendance[s.id] === "present"
                             ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.05)]"
                             : "bg-white/5 text-white/40 border-white/5 hover:bg-white/10 hover:text-white/60"
-                        }`}
+                          }`}
                       >
                         Present
                       </button>
                       <button
                         onClick={() => handleStatusChange(s.id, "absent")}
-                        className={`px-3.5 py-1 text-xs font-semibold rounded-full transition-all border cursor-pointer ${
-                          localAttendance[s.id] === "absent"
+                        className={`px-2.5 sm:px-3.5 py-1 text-[11px] sm:text-xs font-semibold rounded-full transition-all border cursor-pointer ${localAttendance[s.id] === "absent"
                             ? "bg-rose-500/10 text-rose-400 border-rose-500/20 shadow-[0_0_15px_rgba(239,68,68,0.05)]"
                             : "bg-white/5 text-white/40 border-white/5 hover:bg-white/10 hover:text-white/60"
-                        }`}
+                          }`}
                       >
                         Absent
                       </button>

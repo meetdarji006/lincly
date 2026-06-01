@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { getAuditLogsAPI } from "@/api/audit";
 
 export const useAuditLogsQuery = ({ page = 1, limit = 20, entityType, actorId, action, from, to } = {}) => {
@@ -12,7 +12,7 @@ export const useAuditLogsQuery = ({ page = 1, limit = 20, entityType, actorId, a
       page:       data.page       ?? page,
       limit:      data.limit      ?? limit,
     }),
-    placeholderData: (prev) => prev,
+    placeholderData: keepPreviousData,
     staleTime: 10_000, // 10s is reasonable for audit trail
   });
 };

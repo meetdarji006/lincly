@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { getFeesAPI, setBulkFeeAPI, updateFeeAPI, createFeeAPI } from "@/api/fees";
 import { toast } from "@/stores/toast-store";
 
@@ -8,7 +8,7 @@ export const useFeesQuery = ({ batchId, feePeriod, search = "", status = "", pag
     queryFn: () => getFeesAPI({ batchId, feePeriod, search, status, page, limit }),
     enabled: Boolean(batchId && feePeriod),
     staleTime: 30_000,
-    placeholderData: (prev) => prev,
+    placeholderData: keepPreviousData,
   });
 };
 

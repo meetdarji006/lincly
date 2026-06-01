@@ -21,6 +21,8 @@ function getActionLabel(action) {
     case "save": return "Saved";
     case "upload": return "Uploaded";
     case "bulk_set": return "Bulk Configured";
+    case "approve": return "Approved";
+    case "reject": return "Rejected";
     default: return verb;
   }
 }
@@ -39,7 +41,28 @@ function formatAuditLog(log) {
         </span>
       );
     case "student.update":
-      return <span>Updated student registration & details</span>;
+      return <span>Updated student registration &amp; details</span>;
+    case "student.approve":
+      return (
+        <span>
+          Approved student <strong className="text-white font-semibold">{safeMeta.studentName || "unknown"}</strong>
+          {safeMeta.email && <span className="text-white/40 text-xs font-normal"> ({safeMeta.email})</span>}
+        </span>
+      );
+    case "student.reject":
+      return (
+        <span>
+          Rejected join request from <strong className="text-white font-semibold">{safeMeta.studentName || "unknown"}</strong>
+          {safeMeta.email && <span className="text-white/40 text-xs font-normal"> ({safeMeta.email})</span>}
+        </span>
+      );
+    case "student.delete":
+      return (
+        <span>
+          Permanently deleted student <strong className="text-white font-semibold">{safeMeta.studentName || "unknown"}</strong>
+          {safeMeta.email && <span className="text-white/40 text-xs font-normal"> ({safeMeta.email})</span>}
+        </span>
+      );
     case "teacher.create":
       return (
         <span>
@@ -257,6 +280,9 @@ export default function AuditPage() {
               <option value="" className="bg-[#0f0f0f]">All Actions</option>
               <option value="student.create" className="bg-[#0f0f0f]">Create Student</option>
               <option value="student.update" className="bg-[#0f0f0f]">Update Student</option>
+              <option value="student.approve" className="bg-[#0f0f0f]">Approve Student</option>
+              <option value="student.reject" className="bg-[#0f0f0f]">Reject Student</option>
+              <option value="student.delete" className="bg-[#0f0f0f]">Delete Student</option>
               <option value="teacher.create" className="bg-[#0f0f0f]">Create Teacher</option>
               <option value="batch.create" className="bg-[#0f0f0f]">Create Batch</option>
               <option value="batch.update" className="bg-[#0f0f0f]">Update Batch</option>
@@ -417,6 +443,8 @@ export default function AuditPage() {
                               labelText === "Created" ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" :
                               labelText === "Updated" ? "bg-blue-500/10 text-blue-400 border-blue-500/20" :
                               labelText === "Deleted" ? "bg-rose-500/10 text-rose-400 border-rose-500/20" :
+                              labelText === "Approved" ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" :
+                              labelText === "Rejected" ? "bg-rose-500/10 text-rose-400 border-rose-500/20" :
                               "bg-white/5 text-white/50 border-white/10"
                             }`}>
                               {labelText}
@@ -476,6 +504,8 @@ export default function AuditPage() {
                         labelText === "Created" ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" :
                         labelText === "Updated" ? "bg-blue-500/10 text-blue-400 border-blue-500/20" :
                         labelText === "Deleted" ? "bg-rose-500/10 text-rose-400 border-rose-500/20" :
+                        labelText === "Approved" ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" :
+                        labelText === "Rejected" ? "bg-rose-500/10 text-rose-400 border-rose-500/20" :
                         "bg-white/5 text-white/50 border-white/10"
                       }`}>
                         {labelText}

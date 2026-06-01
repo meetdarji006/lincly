@@ -1,5 +1,9 @@
 import { createCoalescingCache } from "../../../lib/cache.js";
 import { dashboardRepository } from "../dashboard.repository.js";
+import { eq, sql } from "drizzle-orm";
+import { db } from "../../../db/index.js";
+import { students } from "../../../db/schema/students.js";
+import { batches } from "../../../db/schema/batches.js";
 
 // ── Cache Instances ──
 
@@ -22,18 +26,19 @@ export function buildOwnerBatchesCacheKey(instituteId) {
 const ownerInflight = new Map();
 
 async function warmOwnerCaches(instituteId) {
-  const [analysis, totalTeachers] = await Promise.all([
+  const [analysis, totalTeachers, [{ count: totalStudents }], [{ count: totalBatches }]] = await Promise.all([
     dashboardRepository.findBatchStatsFromMaterializedView(instituteId),
     dashboardRepository.countTeachersByInstitute(instituteId),
+    db.select({ count: sql`count(*)`.mapWith(Number) }).from(students).where(eq(students.instituteId, instituteId)),
+    db.select({ count: sql`count(*)`.mapWith(Number) }).from(batches).where(eq(batches.instituteId, instituteId)),
   ]);
 
-  const totalStudents = analysis.reduce((s, b) => s + b.totalStudents, 0);
+  const count = analysis.length;
   const totalAttendance = analysis.reduce((s, b) => s + b.avgAttendance, 0);
   const totalScore = analysis.reduce((s, b) => s + b.avgTestScore, 0);
-  const count = analysis.length;
 
   const overview = {
-    totalBatches: count,
+    totalBatches,
     totalStudents,
     totalTeachers,
     avgAttendance: count > 0 ? Math.round(totalAttendance / count) : 0,
