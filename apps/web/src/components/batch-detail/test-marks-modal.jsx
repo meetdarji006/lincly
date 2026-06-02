@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { X, Search, CheckCircle2 } from "lucide-react";
 import { useTestDetailQuery, useSaveTestMarksMutation } from "@/hooks/useTests";
 
@@ -62,7 +63,7 @@ export function TestMarksModal({ batchId, testId, readOnly = false, onClose }) {
     );
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center z-50">
       <div className="bg-surface-elevated border border-border rounded-t-[20px] sm:rounded-[var(--radius-lg)] w-full sm:max-w-4xl animate-scale-in flex flex-col h-[90vh]">
         {readOnly && (
@@ -206,6 +207,7 @@ export function TestMarksModal({ batchId, testId, readOnly = false, onClose }) {
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

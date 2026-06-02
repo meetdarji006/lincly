@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { X, Search } from "lucide-react";
 import { useAssignSubjectMutation } from "@/hooks/useBatches";
 import { useTeachersQuery } from "@/hooks/useTeachers";
@@ -26,7 +27,7 @@ export function AssignSubjectModal({ batchId, onClose }) {
     );
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center z-50">
       <div className="bg-surface-elevated border border-border rounded-t-[20px] sm:rounded-[var(--radius-lg)] w-full sm:max-w-lg animate-scale-in flex flex-col max-h-[85vh]">
         <div className="flex justify-between items-center p-4 sm:p-5 border-b border-border">
@@ -122,6 +123,7 @@ export function AssignSubjectModal({ batchId, onClose }) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

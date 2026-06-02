@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useUpdateBatchMutation } from "@/hooks/useBatches";
 
 export function EditBatchModal({ batch, onClose }) {
@@ -23,7 +24,7 @@ export function EditBatchModal({ batch, onClose }) {
     });
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center z-50 p-4 sm:p-0">
       <div className="bg-surface-elevated border border-border rounded-t-[20px] sm:rounded-[var(--radius-lg)] w-full sm:max-w-md p-5 sm:p-6 animate-scale-in max-h-[90vh] overflow-y-auto">
         <h2 className="text-lg font-semibold text-text-primary mb-4">Edit Batch Settings</h2>
@@ -108,6 +109,7 @@ export function EditBatchModal({ batch, onClose }) {
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
