@@ -202,12 +202,12 @@ export default function BatchDetail() {
           return (
             <NavLink
               key={tab.id}
-              to={tab.id}
+              to={`/dashboard/batches/${batchId}/${tab.id}`}
               replace
               className={({ isActive }) =>
                 `flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border rounded-lg transition-all duration-200 shrink-0 cursor-pointer ${
                   isActive
-                    ? "bg-white/5 border-white/10 text-white shadow-soft"
+                    ? "bg-white/10 border-white/20 text-white shadow-lg shadow-white/5"
                     : "bg-transparent border-transparent text-white/40 hover:text-white/70 hover:bg-white/[0.01]"
                 }`
               }
