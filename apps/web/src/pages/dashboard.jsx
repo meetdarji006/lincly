@@ -32,7 +32,7 @@ export default function Dashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // PWA Installation Prompts and State
-  const [installPromptEvent, setInstallPromptEvent] = useState(null);
+  const [installPromptEvent, setInstallPromptEvent] = useState(window.deferredPrompt || null);
   const [isAppInstalled, setIsAppInstalled] = useState(false);
   const [isInstalling, setIsInstalling] = useState(false);
 
@@ -46,6 +46,7 @@ export default function Dashboard() {
 
     const handleBeforeInstallPrompt = (e) => {
       e.preventDefault();
+      window.deferredPrompt = e;
       setInstallPromptEvent(e);
     };
 

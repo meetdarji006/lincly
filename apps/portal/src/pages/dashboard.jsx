@@ -25,7 +25,7 @@ export default function Dashboard() {
   const { mutate: logout } = useLogoutMutation();
 
   // PWA Installation Prompts and State
-  const [installPromptEvent, setInstallPromptEvent] = useState(null);
+  const [installPromptEvent, setInstallPromptEvent] = useState(window.deferredPrompt || null);
   const [isAppInstalled, setIsAppInstalled] = useState(false);
 
   useEffect(() => {
@@ -38,6 +38,7 @@ export default function Dashboard() {
 
     const handleBeforeInstallPrompt = (e) => {
       e.preventDefault();
+      window.deferredPrompt = e;
       setInstallPromptEvent(e);
     };
 

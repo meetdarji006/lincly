@@ -4,6 +4,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import App from "./app.jsx";
 import "./app.css";
 
+// Capture the prompt event globally as soon as the app loads
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  window.deferredPrompt = e;
+});
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
