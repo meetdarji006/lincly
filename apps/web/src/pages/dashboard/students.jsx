@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useStudentsQuery, useCreateStudentMutation, usePendingStudentsQuery, useApproveStudentMutation, useRejectStudentMutation, useDeleteStudentMutation } from "@/hooks/useStudents";
 import { useBatchesQuery } from "@/hooks/useBatches";
 import { useMyInstituteQuery, useGenerateInviteLinkMutation, useDeleteInviteLinkMutation } from "@/hooks/useInstitutes";
@@ -466,9 +467,9 @@ export default function StudentsList() {
         />
       )}
 
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
+      {isModalOpen && createPortal(
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200 relative z-[101]">
             <div className="flex justify-between items-center p-5 border-b border-white/5">
               <div>
                 <h2 className="text-lg font-semibold text-white">Add New Student</h2>
@@ -529,12 +530,13 @@ export default function StudentsList() {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {isInviteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200 p-6 space-y-5">
+      {isInviteModalOpen && createPortal(
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200 p-6 space-y-5 relative z-[101]">
             <div className="flex justify-between items-center">
               <h2 className="text-lg font-semibold text-white">Student Invite Link</h2>
               <button onClick={() => setIsInviteModalOpen(false)} className="p-2 hover:bg-white/5 text-white/50 hover:text-white rounded-lg transition-colors">
@@ -582,7 +584,8 @@ export default function StudentsList() {
               </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {editingStudent && (

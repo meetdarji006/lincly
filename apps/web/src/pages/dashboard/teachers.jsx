@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useTeachersQuery, useCreateTeacherMutation, useDeleteTeacherMutation } from "@/hooks/useTeachers";
 import { UserPlus, Loader2, UserCog, Edit2, Trash2 } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
@@ -75,7 +76,7 @@ export default function TeachersList() {
               </thead>
               <tbody>
                 {teachers.map((teacher) => (
-                  <tr key={teacher.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.015] transition-colors">
+                  <tr key={teacher.id} className="group border-b border-white/5 last:border-0 hover:bg-white/[0.015] transition-colors">
                     <td className="px-5 py-3.5 text-sm text-white font-medium">
                       <div>{teacher.name}</div>
                       <div className="text-xs text-white/35 font-normal mt-0.5">{teacher.email}</div>
@@ -161,9 +162,9 @@ export default function TeachersList() {
         )}
       </div>
 
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center z-50 p-4">
-          <div className="bg-[#0a0a0a] border border-white/8 rounded-2xl w-full sm:max-w-md p-6 animate-scale-in max-h-[90vh] overflow-y-auto">
+      {isModalOpen && createPortal(
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center z-[100] p-4">
+          <div className="bg-[#0a0a0a] border border-white/8 rounded-2xl w-full sm:max-w-md p-6 animate-scale-in max-h-[90vh] overflow-y-auto relative z-[101]">
             <h2 className="text-lg font-semibold text-white mb-4">Add New Teacher</h2>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
@@ -217,7 +218,8 @@ export default function TeachersList() {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {selectedTeacher && (

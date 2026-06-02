@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useUpdateTeacherMutation } from "@/hooks/useTeachers";
 import { X } from "lucide-react";
 
@@ -28,9 +29,9 @@ export function EditTeacherModal({ teacher, onClose }) {
     );
   };
 
-  return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center z-50 p-4">
-      <div className="bg-[#0a0a0a] border border-white/8 rounded-2xl w-full sm:max-w-md p-6 animate-scale-in max-h-[90vh] overflow-y-auto">
+  return createPortal(
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center z-[100] p-4">
+      <div className="bg-[#0a0a0a] border border-white/8 rounded-2xl w-full sm:max-w-md p-6 animate-scale-in max-h-[90vh] overflow-y-auto relative z-[101]">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-lg font-semibold text-white">Edit Teacher</h2>
           <button onClick={onClose} className="p-2 hover:bg-white/5 text-white/50 hover:text-white rounded-lg transition-colors">
@@ -89,6 +90,7 @@ export function EditTeacherModal({ teacher, onClose }) {
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
