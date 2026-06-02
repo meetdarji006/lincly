@@ -5,6 +5,7 @@ import {
   createStudentSchema,
   createTeacherSchema,
   updateBatchSchema,
+  updateSubjectSchema,
 } from "@lincly/shared";
 import { parseSchema } from "../../lib/validation.js";
 
@@ -14,3 +15,4 @@ export const parseAssignUsers = (body) => parseSchema(assignUsersToBatchSchema, 
 export const parseCreateStudent = (body) => parseSchema(createStudentSchema, body);
 export const parseCreateTeacher = (body) => parseSchema(createTeacherSchema, body);
 export const parseAssignSubject = (body) => parseSchema(assignSubjectToBatchSchema, body);
+export const parseUpdateSubject = (body) => parseSchema(updateSubjectSchema, body);

@@ -8,6 +8,7 @@ import {
   parseCreateStudent,
   parseCreateTeacher,
   parseUpdateBatch,
+  parseUpdateSubject,
 } from "./batch.validators.js";
 import { auditLog } from "../../lib/audit.js";
 
@@ -145,4 +146,22 @@ export const removeSubjectFromBatch = asyncHandler(async (req, res) => {
     metadata: { batchId: req.params.batchId, subjectId: req.params.subjectId },
   });
   return success(res, null, "Subject removed successfully", 200);
+});
+
+export const updateSubject = asyncHandler(async (req, res) => {
+  const payload = parseUpdateSubject(req.body);
+  await batchService.updateSubject({
+    user: req.user,
+    batchId: req.params.batchId,
+    subjectId: req.params.subjectId,
+    payload,
+  });
+  auditLog({
+    req,
+    action: "batch.subject.update",
+    entityType: "batch.subject",
+    entityId: req.params.subjectId,
+    metadata: { batchId: req.params.batchId, subjectId: req.params.subjectId, ...payload },
+  });
+  return success(res, null, "Subject updated successfully", 200);
 });

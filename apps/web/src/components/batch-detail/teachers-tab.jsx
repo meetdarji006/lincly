@@ -1,6 +1,10 @@
+import { useState } from "react";
 import { UserCog, Plus, Edit2, Trash2 } from "lucide-react";
+import { EditTeacherModal } from "@/components/teachers/edit-teacher-modal";
 
 export function TeachersTab({ batch, onAssign, onRemove }) {
+  const [editingTeacher, setEditingTeacher] = useState(null);
+
   return (
     <div className="bg-white/[0.02] border border-white/8 rounded-2xl overflow-hidden shadow-lg backdrop-blur">
       <div className="flex items-center justify-between px-5 py-4 border-b border-white/5 bg-white/[0.01]">
@@ -44,7 +48,7 @@ export function TeachersTab({ batch, onAssign, onRemove }) {
                     <td className="px-5 py-3.5 text-sm text-right">
                       <div className="flex items-center justify-end gap-1.5 opacity-80 group-hover:opacity-100 transition-opacity">
                         <button 
-                          onClick={() => alert("Edit coming soon")}
+                          onClick={() => setEditingTeacher(t)}
                           className="text-white/40 hover:text-accent-400 p-1.5 hover:bg-white/5 rounded-lg border border-transparent hover:border-white/5 transition-all duration-200 cursor-pointer"
                           title="Edit teacher"
                         >
@@ -74,7 +78,7 @@ export function TeachersTab({ batch, onAssign, onRemove }) {
                 <p className="text-xs text-white/40 mt-0.5">{t.phone}</p>
                 <div className="absolute top-3 right-3 flex items-center gap-1.5">
                   <button 
-                    onClick={() => alert("Edit coming soon")}
+                    onClick={() => setEditingTeacher(t)}
                     className="text-white/40 hover:text-accent-400 p-1.5 bg-white/5 border border-white/10 hover:border-white/20 rounded-lg cursor-pointer transition-all"
                     aria-label="Edit teacher"
                   >
@@ -92,6 +96,13 @@ export function TeachersTab({ batch, onAssign, onRemove }) {
             ))}
           </div>
         </>
+      )}
+
+      {editingTeacher && (
+        <EditTeacherModal
+          teacher={editingTeacher}
+          onClose={() => setEditingTeacher(null)}
+        />
       )}
     </div>
   );

@@ -18,6 +18,7 @@ import {
   removeSubjectFromBatch,
   removeTeacherFromBatch,
   updateBatch,
+  updateSubject,
 } from "./batch.controller.js";
 
 export const batchRouter = Router();
@@ -35,8 +36,11 @@ batchRouter.get("/:batchId", requireBatchAccess, getBatchById);
 batchRouter.post("/:batchId/students", roleGuard("owner"), assignStudents);
 batchRouter.post("/:batchId/teachers", roleGuard("owner"), assignTeachers);
 batchRouter.delete("/:batchId/students/:studentId", roleGuard("owner"), removeStudentFromBatch);
-batchRouter.delete("/:batchId/teachers/:teacherId", roleGuard("owner"), removeTeacherFromBatch);
+batchRouter.delete("/:batchId/teachers/:teacherId", roleGuard("owner", "admin"), removeTeacherFromBatch);
 batchRouter.post("/:batchId/students/create", roleGuard("owner"), createAndAssignStudent);
 batchRouter.post("/:batchId/teachers/create", roleGuard("owner"), createAndAssignTeacher);
-batchRouter.post("/:batchId/subjects", roleGuard("owner"), assignSubject);
-batchRouter.delete("/:batchId/subjects/:subjectId", roleGuard("owner"), removeSubjectFromBatch);
+
+// Subject Routes
+batchRouter.post("/:batchId/subjects", roleGuard("owner", "admin"), assignSubject);
+batchRouter.put("/:batchId/subjects/:subjectId", roleGuard("owner", "admin"), updateSubject);
+batchRouter.delete("/:batchId/subjects/:subjectId", roleGuard("owner", "admin"), removeSubjectFromBatch);

@@ -13,6 +13,7 @@ import {
   listTeachersWithBatches,
   findTeacherByInstitute,
   updateTeacherAndUser,
+  deleteTeacherProfile,
 } from "./teacher.repository.js";
 import { serializeTeacherCreateResult } from "./teacher.serializer.js";
 
@@ -85,4 +86,14 @@ export async function updateTeacher({ user, teacherId, payload }) {
     userUpdates,
     teacherUpdates,
   });
+}
+
+export async function deleteTeacher({ user, teacherId }) {
+  const instituteId = requireInstituteId(user);
+  
+  const teacher = await findTeacherByInstitute(teacherId, instituteId);
+  if (!teacher) throw new NotFoundError("Teacher not found");
+
+  await deleteTeacherProfile(teacherId, teacher.userId);
+  return { teacherName: teacher.name };
 }

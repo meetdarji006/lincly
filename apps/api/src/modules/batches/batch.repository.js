@@ -205,3 +205,25 @@ export async function assignSubjectToBatch({ batchId, subjectName, teacherId }) 
 export async function removeSubject(batchId, subjectId) {
   await db.delete(batchSubjects).where(and(eq(batchSubjects.batchId, batchId), eq(batchSubjects.id, subjectId)));
 }
+
+export async function updateBatchSubject({ batchId, subjectId, subjectName, teacherId }) {
+  await db.transaction(async (tx) => {
+    const updates = {};
+    if (subjectName !== undefined) updates.subjectName = subjectName;
+    if (teacherId !== undefined) updates.teacherId = teacherId;
+
+    if (Object.keys(updates).length > 0) {
+      await tx
+        .update(batchSubjects)
+        .set(updates)
+        .where(and(eq(batchSubjects.batchId, batchId), eq(batchSubjects.id, subjectId)));
+    }
+
+    if (teacherId !== undefined) {
+      await tx
+        .insert(batchTeachers)
+        .values({ batchId, teacherId })
+        .onConflictDoNothing({ target: [batchTeachers.batchId, batchTeachers.teacherId] });
+    }
+  });
+}

@@ -33,6 +33,7 @@ import {
   removeSubject,
   removeTeacher,
   updateBatchRecord,
+  updateBatchSubject,
 } from "./batch.repository.js";
 import { serializeBatchDetail, withoutPasswordHash } from "./batch.serializer.js";
 import { scheduleLeaderboardRecalculation } from "../dashboard/leaderboard/leaderboard.service.js";
@@ -265,6 +266,27 @@ export async function removeSubjectFromBatch({ user, batchId, subjectId }) {
   const instituteId = requireInstituteId(user);
   await assertBatchExists(batchId, instituteId);
   await removeSubject(batchId, subjectId);
+  invalidateBatchListCacheForInstitute(instituteId);
+  invalidateBatchAnalysis(batchId, instituteId);
+}
+
+export async function updateSubject({ user, batchId, subjectId, payload }) {
+  const instituteId = requireInstituteId(user);
+  
+  const batch = await findBatchByInstitute(batchId, instituteId);
+  if (!batch) throw new NotFoundError("Batch not found");
+
+  if (payload.teacherId) {
+    const validTeachers = await listValidTeacherIds([payload.teacherId], instituteId);
+    if (validTeachers.length === 0) throw new ValidationError("Invalid or unauthorized teacher ID");
+  }
+
+  await updateBatchSubject({
+    batchId,
+    subjectId,
+    subjectName: payload.subjectName,
+    teacherId: payload.teacherId,
+  });
   invalidateBatchListCacheForInstitute(instituteId);
   invalidateBatchAnalysis(batchId, instituteId);
 }

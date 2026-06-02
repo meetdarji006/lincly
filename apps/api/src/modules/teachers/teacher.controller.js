@@ -1,6 +1,6 @@
 import { asyncHandler } from "../../lib/async-handler.js";
 import { success } from "../../lib/utils.js";
-import { createTeacher as createTeacherService, listTeachers, updateTeacher as updateTeacherService } from "./teacher.service.js";
+import { createTeacher as createTeacherService, listTeachers, updateTeacher as updateTeacherService, deleteTeacher as deleteTeacherService } from "./teacher.service.js";
 import { parseCreateTeacher, parseTeacherListQuery, parseUpdateTeacher } from "./teacher.validators.js";
 import { auditLog } from "../../lib/audit.js";
 
@@ -35,4 +35,18 @@ export const updateTeacher = asyncHandler(async (req, res) => {
     entityId: req.params.teacherId,
   });
   return success(res, result, "Teacher updated successfully", 200);
+});
+
+export const deleteTeacher = asyncHandler(async (req, res) => {
+  await deleteTeacherService({
+    user: req.user,
+    teacherId: req.params.teacherId,
+  });
+  auditLog({
+    req,
+    action: "teacher.delete",
+    entityType: "teacher",
+    entityId: req.params.teacherId,
+  });
+  return success(res, null, "Teacher deleted successfully", 200);
 });

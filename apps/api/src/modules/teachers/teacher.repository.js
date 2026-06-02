@@ -124,3 +124,10 @@ export async function updateTeacherAndUser({ teacherId, userId, userUpdates, tea
     }
   });
 }
+
+export async function deleteTeacherProfile(teacherId, userId) {
+  return db.transaction(async (tx) => {
+    await tx.delete(teachers).where(eq(teachers.id, teacherId));
+    await tx.delete(users).where(eq(users.id, userId));
+  });
+}

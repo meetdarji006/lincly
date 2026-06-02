@@ -21,3 +21,5 @@ export const assignSubjectToBatchSchema = z.object({
   subjectName: z.string().min(2).max(100),
   teacherId: z.string().uuid(),
 });
+
+export const updateSubjectSchema = assignSubjectToBatchSchema.partial();

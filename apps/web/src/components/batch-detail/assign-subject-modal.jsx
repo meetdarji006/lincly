@@ -1,16 +1,24 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { X, Search } from "lucide-react";
-import { useAssignSubjectMutation } from "@/hooks/useBatches";
+import { useAssignSubjectMutation, useUpdateSubjectMutation } from "@/hooks/useBatches";
 import { useTeachersQuery } from "@/hooks/useTeachers";
 
-export function AssignSubjectModal({ batchId, onClose }) {
+export function AssignSubjectModal({ batchId, editData, onClose }) {
   const assignSubjectMutation = useAssignSubjectMutation();
+  const updateSubjectMutation = useUpdateSubjectMutation();
   const { data: allTeachers = [], isLoading } = useTeachersQuery();
   
   const [subjectName, setSubjectName] = useState("");
   const [searchTeacher, setSearchTeacher] = useState("");
   const [selectedTeacherId, setSelectedTeacherId] = useState(null);
+
+  useEffect(() => {
+    if (editData) {
+      setSubjectName(editData.subjectName || "");
+      setSelectedTeacherId(editData.teacher?.id || null);
+    }
+  }, [editData]);
 
   const filteredTeachers = allTeachers.filter(
     (t) =>
@@ -21,11 +29,20 @@ export function AssignSubjectModal({ batchId, onClose }) {
   const handleAssign = () => {
     if (!subjectName.trim() || !selectedTeacherId) return;
     
-    assignSubjectMutation.mutate(
-      { batchId, subjectName: subjectName.trim(), teacherId: selectedTeacherId },
-      { onSuccess: onClose }
-    );
+    if (editData) {
+      updateSubjectMutation.mutate(
+        { batchId, subjectId: editData.id, data: { subjectName: subjectName.trim(), teacherId: selectedTeacherId } },
+        { onSuccess: onClose }
+      );
+    } else {
+      assignSubjectMutation.mutate(
+        { batchId, subjectName: subjectName.trim(), teacherId: selectedTeacherId },
+        { onSuccess: onClose }
+      );
+    }
   };
+  
+  const isPending = editData ? updateSubjectMutation.isPending : assignSubjectMutation.isPending;
 
   return createPortal(
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center z-50">
@@ -33,10 +50,10 @@ export function AssignSubjectModal({ batchId, onClose }) {
         <div className="flex justify-between items-center p-4 sm:p-5 border-b border-border">
           <div>
             <h2 className="text-lg sm:text-xl font-semibold text-text-primary">
-              Assign Subject
+              {editData ? "Edit Subject" : "Assign Subject"}
             </h2>
             <p className="text-xs sm:text-sm text-text-muted mt-0.5">
-              Add a subject and assign a teacher
+              {editData ? "Update the subject and reassign the teacher" : "Add a subject and assign a teacher"}
             </p>
           </div>
           <button onClick={onClose} className="p-2 text-text-muted hover:text-text-primary hover:bg-surface-hover rounded-full transition-colors">
@@ -116,10 +133,10 @@ export function AssignSubjectModal({ batchId, onClose }) {
           </button>
           <button
             onClick={handleAssign}
-            disabled={assignSubjectMutation.isPending || !subjectName.trim() || !selectedTeacherId}
+            disabled={isPending || !subjectName.trim() || !selectedTeacherId}
             className="px-5 py-2.5 sm:py-2 rounded-[var(--radius-md)] text-sm font-medium bg-accent-500 text-white hover:bg-accent-600 transition-colors disabled:opacity-50"
           >
-            {assignSubjectMutation.isPending ? "Assigning..." : "Assign Subject"}
+            {isPending ? (editData ? "Saving..." : "Assigning...") : (editData ? "Save Changes" : "Assign Subject")}
           </button>
         </div>
       </div>

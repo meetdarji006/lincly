@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { BookOpen, Plus, Trash2, Edit2, UserCog } from "lucide-react";
 import { format } from "date-fns";
+import { AssignSubjectModal } from "./assign-subject-modal";
 
 export function SubjectsTab({ batch, onAssign, onRemove }) {
+  const [editSubject, setEditSubject] = useState(null);
   const subjects = batch.subjects || [];
 
   return (
@@ -66,7 +69,14 @@ export function SubjectsTab({ batch, onAssign, onRemove }) {
                       {sub.assignedAt ? format(new Date(sub.assignedAt), "MMM d, yyyy") : "—"}
                     </td>
                     <td className="px-5 py-3.5 text-sm text-right">
-                      <div className="flex items-center justify-end opacity-80 group-hover:opacity-100 transition-opacity">
+                      <div className="flex items-center justify-end gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+                        <button 
+                          onClick={() => setEditSubject(sub)}
+                          className="text-white/40 hover:text-white p-1.5 hover:bg-white/5 rounded-lg border border-transparent hover:border-white/10 transition-all duration-200 cursor-pointer"
+                          title="Edit subject"
+                        >
+                          <Edit2 size={15} />
+                        </button>
                         <button 
                           onClick={() => onRemove(sub.id)}
                           className="text-rose-400/60 hover:text-rose-400 p-1.5 hover:bg-rose-500/10 rounded-lg border border-transparent hover:border-rose-500/10 transition-all duration-200 cursor-pointer"
@@ -100,7 +110,14 @@ export function SubjectsTab({ batch, onAssign, onRemove }) {
                   </div>
                 </div>
                 
-                <div className="absolute top-3 right-3 flex items-center">
+                <div className="absolute top-3 right-3 flex items-center gap-1.5">
+                  <button 
+                    onClick={() => setEditSubject(sub)}
+                    className="text-white/40 hover:text-white p-1.5 bg-white/5 border border-white/10 hover:border-white/20 rounded-lg cursor-pointer transition-all"
+                    aria-label="Edit subject"
+                  >
+                    <Edit2 size={13} />
+                  </button>
                   <button 
                     onClick={() => onRemove(sub.id)}
                     className="text-rose-400/60 hover:text-rose-400 p-1.5 bg-white/5 border border-white/10 hover:border-rose-500/10 rounded-lg cursor-pointer transition-all"
@@ -113,6 +130,14 @@ export function SubjectsTab({ batch, onAssign, onRemove }) {
             ))}
           </div>
         </>
+      )}
+
+      {editSubject && (
+        <AssignSubjectModal
+          batchId={batch.id}
+          editData={editSubject}
+          onClose={() => setEditSubject(null)}
+        />
       )}
     </div>
   );

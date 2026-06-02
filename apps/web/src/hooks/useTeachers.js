@@ -43,3 +43,20 @@ export function useUpdateTeacherMutation() {
     },
   });
 }
+
+export function useDeleteTeacherMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (teacherId) => {
+      const res = await api.delete(`/teachers/${teacherId}`);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["teachers"] });
+      toast.success("Teacher deleted successfully");
+    },
+    onError: (error) => {
+      toast.error(error.response?.data?.error?.message || "Failed to delete teacher");
+    },
+  });
+}

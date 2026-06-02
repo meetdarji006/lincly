@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { useTeachersQuery, useCreateTeacherMutation } from "@/hooks/useTeachers";
-import { UserPlus, Loader2, UserCog, Edit2 } from "lucide-react";
+import { useTeachersQuery, useCreateTeacherMutation, useDeleteTeacherMutation } from "@/hooks/useTeachers";
+import { UserPlus, Loader2, UserCog, Edit2, Trash2 } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
 import { EditTeacherModal } from "@/components/teachers/edit-teacher-modal";
 
 export default function TeachersList() {
   const { data: teachers = [], isLoading } = useTeachersQuery();
   const { mutate: createTeacher, isPending } = useCreateTeacherMutation();
+  const { mutate: deleteTeacher, isPending: isDeleting } = useDeleteTeacherMutation();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState(null);
   const [formData, setFormData] = useState({ name: "", email: "", phone: "" });
@@ -19,6 +20,12 @@ export default function TeachersList() {
         setFormData({ name: "", email: "", phone: "" });
       },
     });
+  };
+
+  const handleDeleteTeacher = (id, name) => {
+    if (window.confirm(`Are you sure you want to permanently delete teacher "${name}"? This action cannot be undone.`)) {
+      deleteTeacher(id);
+    }
   };
 
   return (
@@ -88,13 +95,21 @@ export default function TeachersList() {
                     </td>
                     <td className="px-5 py-3.5 text-sm text-white/50">{teacher.phone}</td>
                     <td className="px-5 py-3.5">
-                      <div className="flex items-center justify-end">
+                      <div className="flex items-center justify-end gap-1">
                         <button
                           onClick={() => setSelectedTeacher(teacher)}
                           title="Edit teacher"
                           className="p-1.5 rounded-lg text-white/20 hover:text-white hover:bg-white/5 transition-colors opacity-0 group-hover:opacity-100"
                         >
                           <Edit2 size={14} />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteTeacher(teacher.id, teacher.name)}
+                          disabled={isDeleting}
+                          title="Delete teacher"
+                          className="p-1.5 rounded-lg text-white/20 hover:text-red-400 hover:bg-red-500/10 transition-colors opacity-0 group-hover:opacity-100 disabled:opacity-50"
+                        >
+                          <Trash2 size={14} />
                         </button>
                       </div>
                     </td>
@@ -124,12 +139,19 @@ export default function TeachersList() {
 
                   <p className="text-xs text-white/50">{teacher.phone}</p>
                   
-                  <div className="mt-3 flex justify-end">
+                  <div className="mt-3 flex justify-end gap-2">
                     <button
                       onClick={() => setSelectedTeacher(teacher)}
                       className="p-2 rounded-lg text-white/30 hover:text-white hover:bg-white/5 transition-colors"
                     >
                       <Edit2 size={15} />
+                    </button>
+                    <button
+                      onClick={() => handleDeleteTeacher(teacher.id, teacher.name)}
+                      disabled={isDeleting}
+                      className="p-2 rounded-lg text-white/30 hover:text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-50"
+                    >
+                      <Trash2 size={15} />
                     </button>
                   </div>
                 </div>

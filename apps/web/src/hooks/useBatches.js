@@ -173,21 +173,39 @@ export const useCreateAndAssignTeacherMutation = () => {
   });
 };
 
-export const useAssignSubjectMutation = () => {
+export function useAssignSubjectMutation() {
   const queryClient = useQueryClient();
-
   return useMutation({
-    mutationFn: assignSubjectAPI,
-    onSuccess: (_data, variables) => {
+    mutationFn: async ({ batchId, data }) => {
+      const res = await api.post(`/batches/${batchId}/subjects`, data);
+      return res.data;
+    },
+    onSuccess: (_, { batchId }) => {
+      queryClient.invalidateQueries({ queryKey: ["batch", batchId] });
       toast.success("Subject assigned successfully");
-      queryClient.invalidateQueries({ queryKey: ["batch", variables.batchId] });
     },
     onError: (error) => {
-      const message = error.response?.data?.error?.message || "Failed to assign subject";
-      toast.error(message);
+      toast.error(error.response?.data?.error?.message || "Failed to assign subject");
     },
   });
-};
+}
+
+export function useUpdateSubjectMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ batchId, subjectId, data }) => {
+      const res = await api.put(`/batches/${batchId}/subjects/${subjectId}`, data);
+      return res.data;
+    },
+    onSuccess: (_, { batchId }) => {
+      queryClient.invalidateQueries({ queryKey: ["batch", batchId] });
+      toast.success("Subject updated successfully");
+    },
+    onError: (error) => {
+      toast.error(error.response?.data?.error?.message || "Failed to update subject");
+    },
+  });
+}
 
 export const useRemoveSubjectMutation = () => {
   const queryClient = useQueryClient();
