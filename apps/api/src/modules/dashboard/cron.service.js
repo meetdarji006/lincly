@@ -107,6 +107,7 @@ export function registerDashboardCron() {
   const weeklyReportCron = env.WEEKLY_REPORT_CRON || "0 8 * * 0"; // Sun 08:00 AM
 
   if (cron.validate(weeklyReportCron)) {
+    /*
     JOBS.push(
       cron.schedule(weeklyReportCron, async () => {
         try {
@@ -134,8 +135,8 @@ export function registerDashboardCron() {
         }
       })
     );
-
-    logger.info({ schedule: weeklyReportCron }, "[Cron] Weekly attendance report job registered.");
+    */
+    logger.info({ schedule: weeklyReportCron }, "[Cron] Weekly attendance report job is currently DISABLED by admin.");
   } else {
     logger.warn(
       { weeklyReportCron },

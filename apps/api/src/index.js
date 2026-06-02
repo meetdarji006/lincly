@@ -23,6 +23,7 @@ import { paymentsRouter } from "./modules/payments/payment.routes.js";
 import { razorpayWebhook } from "./modules/payments/payment.controller.js";
 import { whatsappRouter } from "./modules/integrations/whatsapp.routes.js";
 import { weeklyReportRouter } from "./modules/integrations/weekly-report.routes.js";
+import { contactRouter } from "./modules/contact/contact.routes.js";
 
 
 import { db, closeDb, getPoolStats } from "./db/index.js";
@@ -201,6 +202,7 @@ app.use("/api/payments", paymentsRouter);
 app.use("/api/audit", auditRouter);
 app.use("/api/integrations/whatsapp", whatsappRouter);
 app.use("/api/notifications/weekly-report", weeklyReportRouter);
+app.use("/api/contact", contactRouter);
 
 
 

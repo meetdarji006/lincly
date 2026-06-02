@@ -246,6 +246,10 @@ export default function PricingPage() {
           )}
         </div>
 
+        <div className="max-w-lg mx-auto mb-8 text-sm text-amber-400 border border-amber-500/20 bg-amber-500/5 px-4 py-3 rounded-2xl text-center shadow-inner font-medium">
+          Currently we are facing issues with automated payments. Please <Link to="/contact" className="underline hover:text-amber-300">contact us</Link> for onboarding and manual upgrades.
+        </div>
+
         {errorMsg && (
           <div className="max-w-md mx-auto mb-12 text-sm text-rose-400 border border-rose-500/20 bg-rose-500/5 px-4 py-3 rounded-2xl text-center shadow-inner font-medium">
             {errorMsg}

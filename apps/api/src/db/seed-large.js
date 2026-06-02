@@ -10,10 +10,10 @@ import { fees } from "./schema/fees.js";
 import { hashPassword } from "../lib/password.js";
 import { eq, and } from "drizzle-orm";
 
-const INSTITUTE_ID = "54ea2cf9-0b4b-4f50-b01e-77ffa996dce4";
-const BATCH_12_ID = "018e4d5c-b3aa-4a6e-b3f1-583e0d916af1"; // Standard 12 Commerce
-const BATCH_11_ID = "7603d051-32d1-4bf1-a532-e87aae8b8d98"; // Standard 11 Commerce
-const OWNER_USER_ID = "cf1b5c8f-0ad5-40fa-851a-b5b242f1ee2d"; // Created by Owner
+const INSTITUTE_ID = "3bf12c3f-ebba-44de-8235-8566a37541bc";
+const BATCH_12_ID = "c86022ff-d7c0-42e7-bf03-4540e0266df4"; // Standard 12 Commerce
+const BATCH_11_ID = "c86022ff-d7c0-42e7-bf03-4540e0266df4"; // Standard 11 Commerce
+const OWNER_USER_ID = "660d23a1-38a8-4d39-bcc9-ba7d8a0a6a50"; // Created by Owner
 
 // Helper to chunk arrays for bulk operations to prevent database parameter limit issues
 function chunkArray(array, size) {

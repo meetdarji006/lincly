@@ -58,9 +58,9 @@ export async function saveAttendance({ user, batchId, date, records }) {
   await upsertAttendanceRecords({ batchId, date, records, instituteId });
 
   // Fire-and-forget: Send real-time WhatsApp Absentee alerts to parents in the background
-  notifyAbsentee({ instituteId, instituteName: batch.instituteName ?? batch.name ?? "Your Institute", batchId, date, records }).catch((err) => {
-    logger.error({ err }, "[AttendanceNotification] Background trigger failed");
-  });
+  // notifyAbsentee({ instituteId, instituteName: batch.instituteName ?? batch.name ?? "Your Institute", batchId, date, records }).catch((err) => {
+  //   logger.error({ err }, "[AttendanceNotification] Background trigger failed");
+  // });
 
   scheduleLeaderboardRecalculation(batchId, instituteId);
 

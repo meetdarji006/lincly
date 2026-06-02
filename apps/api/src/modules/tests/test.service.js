@@ -98,9 +98,9 @@ export async function saveTestMarks({ user, batchId, testId, marks }) {
   await upsertTestMarks(testId, filteredMarks);
 
   // Fire-and-forget: Send real-time WhatsApp Test Result alerts in the background
-  notifyTestMarks({ instituteId, batchId, testId, marks: filteredMarks }).catch((err) => {
-    logger.error({ err }, "[TestMarksNotification] Background trigger failed");
-  });
+  // notifyTestMarks({ instituteId, batchId, testId, marks: filteredMarks }).catch((err) => {
+  //   logger.error({ err }, "[TestMarksNotification] Background trigger failed");
+  // });
 
   scheduleLeaderboardRecalculation(batchId, instituteId);
 
