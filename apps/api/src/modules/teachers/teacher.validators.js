@@ -1,8 +1,12 @@
-import { createTeacherSchema } from "@lincly/shared";
+import { createTeacherSchema, updateTeacherSchema } from "@lincly/shared";
 import { parseSchema } from "../../lib/validation.js";
 
 export function parseCreateTeacher(body) {
   return parseSchema(createTeacherSchema, body);
+}
+
+export function parseUpdateTeacher(body) {
+  return parseSchema(updateTeacherSchema, body);
 }
 
 export function parseTeacherListQuery(query) {

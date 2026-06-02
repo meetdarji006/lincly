@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useTeachersQuery, useCreateTeacherMutation } from "@/hooks/useTeachers";
-import { UserPlus, Loader2, UserCog } from "lucide-react";
+import { UserPlus, Loader2, UserCog, Edit2 } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
+import { EditTeacherModal } from "@/components/teachers/edit-teacher-modal";
 
 export default function TeachersList() {
   const { data: teachers = [], isLoading } = useTeachersQuery();
   const { mutate: createTeacher, isPending } = useCreateTeacherMutation();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedTeacher, setSelectedTeacher] = useState(null);
   const [formData, setFormData] = useState({ name: "", email: "", phone: "" });
 
   const handleSubmit = (e) => {
@@ -61,6 +63,7 @@ export default function TeachersList() {
                   <th className="px-5 py-3 text-xs font-semibold text-white/35 uppercase tracking-wider">Name</th>
                   <th className="px-5 py-3 text-xs font-semibold text-white/35 uppercase tracking-wider">Batches</th>
                   <th className="px-5 py-3 text-xs font-semibold text-white/35 uppercase tracking-wider">Phone</th>
+                  <th className="px-5 py-3 w-8"></th>
                 </tr>
               </thead>
               <tbody>
@@ -84,6 +87,17 @@ export default function TeachersList() {
                       </div>
                     </td>
                     <td className="px-5 py-3.5 text-sm text-white/50">{teacher.phone}</td>
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center justify-end">
+                        <button
+                          onClick={() => setSelectedTeacher(teacher)}
+                          title="Edit teacher"
+                          className="p-1.5 rounded-lg text-white/20 hover:text-white hover:bg-white/5 transition-colors opacity-0 group-hover:opacity-100"
+                        >
+                          <Edit2 size={14} />
+                        </button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -109,6 +123,15 @@ export default function TeachersList() {
                   </div>
 
                   <p className="text-xs text-white/50">{teacher.phone}</p>
+                  
+                  <div className="mt-3 flex justify-end">
+                    <button
+                      onClick={() => setSelectedTeacher(teacher)}
+                      className="p-2 rounded-lg text-white/30 hover:text-white hover:bg-white/5 transition-colors"
+                    >
+                      <Edit2 size={15} />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -173,6 +196,13 @@ export default function TeachersList() {
             </form>
           </div>
         </div>
+      )}
+
+      {selectedTeacher && (
+        <EditTeacherModal
+          teacher={selectedTeacher}
+          onClose={() => setSelectedTeacher(null)}
+        />
       )}
     </div>
   );

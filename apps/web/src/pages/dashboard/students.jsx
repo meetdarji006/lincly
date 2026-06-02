@@ -2,8 +2,9 @@ import { useState, useEffect } from "react";
 import { useStudentsQuery, useCreateStudentMutation, usePendingStudentsQuery, useApproveStudentMutation, useRejectStudentMutation, useDeleteStudentMutation } from "@/hooks/useStudents";
 import { useBatchesQuery } from "@/hooks/useBatches";
 import { useMyInstituteQuery, useGenerateInviteLinkMutation, useDeleteInviteLinkMutation } from "@/hooks/useInstitutes";
-import { UserPlus, ChevronRight, Search, X, ChevronLeft, Loader2, Link as LinkIcon, Check, XCircle, Trash2, Plus, Users } from "lucide-react";
+import { UserPlus, ChevronRight, Search, X, ChevronLeft, Loader2, Link as LinkIcon, Check, XCircle, Trash2, Plus, Users, Edit2 } from "lucide-react";
 import StudentPerformancePanel from "./student-performance";
+import { EditStudentModal } from "@/components/batch-detail/edit-student-modal";
 import { EmptyState } from "@/components/EmptyState";
 import { toast } from "@/stores/toast-store";
 
@@ -24,6 +25,7 @@ export default function StudentsList() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
+  const [editingStudent, setEditingStudent] = useState(null);
   const [searchInput, setSearchInput] = useState("");
   const [page, setPage] = useState(1);
   const [pendingBatchId, setPendingBatchId] = useState("");
@@ -238,6 +240,16 @@ export default function StudentsList() {
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-2 justify-end">
                             <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingStudent(student);
+                              }}
+                              title="Edit student"
+                              className="p-1.5 rounded-lg text-white/20 hover:text-white hover:bg-white/5 transition-colors opacity-0 group-hover:opacity-100"
+                            >
+                              <Edit2 size={14} />
+                            </button>
+                            <button
                               onClick={(e) => handleDeleteStudent(e, student.id)}
                               disabled={isDeleting}
                               title="Delete student"
@@ -282,6 +294,16 @@ export default function StudentsList() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2 ml-3 shrink-0">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setEditingStudent(student);
+                          }}
+                          title="Edit student"
+                          className="p-2 rounded-lg text-white/30 hover:text-white hover:bg-white/5 transition-colors"
+                        >
+                          <Edit2 size={15} />
+                        </button>
                         <button
                           onClick={(e) => handleDeleteStudent(e, student.id)}
                           disabled={isDeleting}
@@ -561,6 +583,13 @@ export default function StudentsList() {
             )}
           </div>
         </div>
+      )}
+
+      {editingStudent && (
+        <EditStudentModal
+          student={editingStudent}
+          onClose={() => setEditingStudent(null)}
+        />
       )}
     </div>
   );

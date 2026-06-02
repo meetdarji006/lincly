@@ -10,18 +10,36 @@ export const useTeachersQuery = () => {
   });
 };
 
-export const useCreateTeacherMutation = () => {
+export function useCreateTeacherMutation() {
   const queryClient = useQueryClient();
-
   return useMutation({
-    mutationFn: createTeacherAPI,
+    mutationFn: async (data) => {
+      const res = await api.post("/teachers", data);
+      return res.data;
+    },
     onSuccess: () => {
-      toast.success("Teacher created successfully");
       queryClient.invalidateQueries({ queryKey: ["teachers"] });
+      toast.success("Teacher created successfully");
     },
     onError: (error) => {
-      const message = error.response?.data?.error?.message || "Failed to create teacher";
-      toast.error(message);
+      toast.error(error.response?.data?.error?.message || "Failed to create teacher");
     },
   });
-};
+}
+
+export function useUpdateTeacherMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ teacherId, data }) => {
+      const res = await api.put(`/teachers/${teacherId}`, data);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["teachers"] });
+      toast.success("Teacher updated successfully");
+    },
+    onError: (error) => {
+      toast.error(error.response?.data?.error?.message || "Failed to update teacher");
+    },
+  });
+}

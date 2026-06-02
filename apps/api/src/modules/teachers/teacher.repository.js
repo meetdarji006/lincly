@@ -99,3 +99,28 @@ export async function listTeacherBatchMemberships(instituteId) {
     .innerJoin(batches, eq(batchTeachers.batchId, batches.id))
     .where(eq(batches.instituteId, instituteId));
 }
+
+export async function findTeacherByInstitute(teacherId, instituteId) {
+  const [teacher] = await db
+    .select()
+    .from(teachers)
+    .where(and(eq(teachers.id, teacherId), eq(teachers.instituteId, instituteId)));
+  return teacher || null;
+}
+
+export async function updateTeacherAndUser({ teacherId, userId, userUpdates, teacherUpdates }) {
+  await db.transaction(async (tx) => {
+    if (Object.keys(userUpdates).length > 0) {
+      await tx
+        .update(users)
+        .set({ ...userUpdates, updatedAt: new Date() })
+        .where(eq(users.id, userId));
+    }
+    if (Object.keys(teacherUpdates).length > 0) {
+      await tx
+        .update(teachers)
+        .set({ ...teacherUpdates, updatedAt: new Date() })
+        .where(eq(teachers.id, teacherId));
+    }
+  });
+}

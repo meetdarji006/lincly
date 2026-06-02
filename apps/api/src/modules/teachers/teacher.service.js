@@ -1,13 +1,18 @@
 import { randomBytes } from "crypto";
-import { ConflictError } from "../../lib/errors.js";
+import { db } from "../../db/index.js";
+import { ConflictError, NotFoundError } from "../../lib/errors.js";
 import { hashPassword } from "../../lib/password.js";
 import { requireInstituteId } from "../../lib/tenant.js";
 import { checkPlanLimitForInstitute } from "../payments/payment.service.js";
 import {
+  countTeachersByInstitute,
   createTeacherProfile,
   findUserByEmail,
-  countTeachersByInstitute,
+  listTeacherBatchMemberships,
+  listTeachersByInstitute,
   listTeachersWithBatches,
+  findTeacherByInstitute,
+  updateTeacherAndUser,
 } from "./teacher.repository.js";
 import { serializeTeacherCreateResult } from "./teacher.serializer.js";
 
@@ -52,4 +57,32 @@ export async function listTeachers({ user, query }) {
     limit: query.limit,
     totalPages: Math.ceil(total / query.limit),
   };
+}
+
+export async function updateTeacher({ user, teacherId, payload }) {
+  const instituteId = requireInstituteId(user);
+  
+  const teacher = await findTeacherByInstitute(teacherId, instituteId);
+  if (!teacher) throw new NotFoundError("Teacher not found");
+
+  if (payload.email) {
+    const existingUser = await findUserByEmail(payload.email);
+    if (existingUser && existingUser.id !== teacher.userId) {
+      throw new ConflictError("Email is already registered");
+    }
+  }
+
+  const userUpdates = {};
+  if (payload.name !== undefined) userUpdates.name = payload.name;
+  if (payload.email !== undefined) userUpdates.email = payload.email;
+
+  const teacherUpdates = {};
+  if (payload.phone !== undefined) teacherUpdates.phone = payload.phone;
+
+  await updateTeacherAndUser({
+    teacherId,
+    userId: teacher.userId,
+    userUpdates,
+    teacherUpdates,
+  });
 }
