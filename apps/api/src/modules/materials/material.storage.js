@@ -9,6 +9,10 @@ function cleanFileName(file) {
 
 export async function uploadMaterialFile(file, batchId) {
   assertBufferMatchesMime(file.buffer, file.mimetype);
+  if (!imagekit) {
+    throw new ValidationError("ImageKit is not configured. Material uploads are disabled.");
+  }
+  
   try {
     return await imagekit.upload({
       file: file.buffer,
@@ -23,6 +27,8 @@ export async function uploadMaterialFile(file, batchId) {
 }
 
 export async function deleteMaterialFile(publicId) {
+  if (!imagekit) return;
+  
   try {
     await imagekit.deleteFile(publicId);
   } catch (err) {

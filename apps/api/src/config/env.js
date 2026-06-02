@@ -20,9 +20,9 @@ const envSchema = z.object({
     : z.string().optional(),
   /** Verified sender address in Resend (e.g. "Lincly <noreply@yourdomain.com>") */
   RESEND_FROM_EMAIL: z.string().optional(),
-  IMAGEKIT_PUBLIC_KEY: z.string().min(1, 'IMAGEKIT_PUBLIC_KEY is required'),
-  IMAGEKIT_PRIVATE_KEY: z.string().min(1, 'IMAGEKIT_PRIVATE_KEY is required'),
-  IMAGEKIT_URL_ENDPOINT: z.string().url('IMAGEKIT_URL_ENDPOINT must be a valid URL'),
+  IMAGEKIT_PUBLIC_KEY: z.string().optional().default(''),
+  IMAGEKIT_PRIVATE_KEY: z.string().optional().default(''),
+  IMAGEKIT_URL_ENDPOINT: z.string().optional().default(''),
 
   /** Optional Sentry DSN — error tracking. Leave empty to disable Sentry. */
   SENTRY_DSN: z.string().url().optional().or(z.literal('')),
