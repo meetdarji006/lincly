@@ -12,7 +12,7 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "apple-touch-icon.png", "masked-icon.svg"],
       manifest: {
-        name: "Lincly Classroom Portal",
+        name: "Lincly Classroom",
         short_name: "Lincly Portal",
         description: "Lincly Educational ERP Classroom Portal",
         theme_color: "#000000",
@@ -60,6 +60,10 @@ export default defineConfig({
   },
   server: {
     port: 5174,
+    https: {
+      key: resolve(import.meta.dirname, "../web/cert.key"),
+      cert: resolve(import.meta.dirname, "../web/cert.crt"),
+    },
     proxy: {
       "/api": {
         target: "http://localhost:5000",

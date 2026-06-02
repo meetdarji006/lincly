@@ -1,6 +1,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
+import { toast } from "@/stores/toast-store";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { LinclyLogo } from "@lincly/ui-kit";
 import {
@@ -55,12 +56,17 @@ export default function Dashboard() {
   }, []);
 
   const handleInstallApp = async () => {
-    if (!installPromptEvent) return;
-    installPromptEvent.prompt();
-    const { outcome } = await installPromptEvent.userChoice;
-    if (outcome === "accepted") {
-      setInstallPromptEvent(null);
-      setIsAppInstalled(true);
+    if (installPromptEvent) {
+      installPromptEvent.prompt();
+      const { outcome } = await installPromptEvent.userChoice;
+      if (outcome === "accepted") {
+        setInstallPromptEvent(null);
+        setIsAppInstalled(true);
+      }
+    } else {
+      setTimeout(() => {
+        toast.info("To install on mobile, tap 'Share' then 'Add to Home Screen'. On desktop, look for the install icon in your URL bar.");
+      }, 600);
     }
   };
 
@@ -95,7 +101,7 @@ export default function Dashboard() {
           <LinclyLogo size={32} />
         </Link>
         <div className="flex items-center gap-2">
-          {!isAppInstalled && installPromptEvent && (
+          {!isAppInstalled && (
             <button
               onClick={handleInstallApp}
               className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-black bg-white hover:bg-white/90 rounded-lg transition-all active:scale-95 shadow-md"
@@ -155,8 +161,8 @@ export default function Dashboard() {
           })}
         </nav>
 
-        {/* PWA Download Button - hidden if already installed or prompt not loaded */}
-        {!isAppInstalled && installPromptEvent && (
+        {/* PWA Download Button - hidden if already installed */}
+        {!isAppInstalled && (
           <div className="px-4 mb-2 animate-fade-in">
             <button
               onClick={handleInstallApp}

@@ -12,7 +12,7 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "apple-touch-icon.png", "masked-icon.svg"],
       manifest: {
-        name: "Lincly Classroom",
+        name: "Lincly",
         short_name: "Lincly",
         description: "Lincly Educational ERP Portal",
         theme_color: "#000000",
