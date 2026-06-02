@@ -177,7 +177,7 @@ export function useAssignSubjectMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ batchId, data }) => {
-      const res = await api.post(`/batches/${batchId}/subjects`, data);
+      const res = await apiClient.post(`/batches/${batchId}/subjects`, data);
       return res.data;
     },
     onSuccess: (_, { batchId }) => {
@@ -194,7 +194,7 @@ export function useUpdateSubjectMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ batchId, subjectId, data }) => {
-      const res = await api.put(`/batches/${batchId}/subjects/${subjectId}`, data);
+      const res = await apiClient.put(`/batches/${batchId}/subjects/${subjectId}`, data);
       return res.data;
     },
     onSuccess: (_, { batchId }) => {

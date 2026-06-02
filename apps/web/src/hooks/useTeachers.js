@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createTeacherAPI, getTeachersAPI } from "@/api/teachers";
 import { toast } from "@/stores/toast-store";
+import { apiClient } from "@/lib/axios";
 
 export const useTeachersQuery = () => {
   return useQuery({
@@ -14,7 +15,7 @@ export function useCreateTeacherMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (data) => {
-      const res = await api.post("/teachers", data);
+      const res = await apiClient.post("/teachers", data);
       return res.data;
     },
     onSuccess: () => {
@@ -31,7 +32,7 @@ export function useUpdateTeacherMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ teacherId, data }) => {
-      const res = await api.put(`/teachers/${teacherId}`, data);
+      const res = await apiClient.put(`/teachers/${teacherId}`, data);
       return res.data;
     },
     onSuccess: () => {
@@ -48,7 +49,7 @@ export function useDeleteTeacherMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (teacherId) => {
-      const res = await api.delete(`/teachers/${teacherId}`);
+      const res = await apiClient.delete(`/teachers/${teacherId}`);
       return res.data;
     },
     onSuccess: () => {
