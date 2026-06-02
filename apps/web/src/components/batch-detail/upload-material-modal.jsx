@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { X, Upload, FileText, Image, AlertCircle } from "lucide-react";
 import { useUploadMaterialMutation } from "@/hooks/useMaterials";
 
@@ -78,7 +79,7 @@ export function UploadMaterialModal({ batchId, onClose }) {
 
   const isValid = title.trim().length > 0 && !!file && !fileError;
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center z-50">
       <div className="bg-surface-elevated border border-border rounded-t-[20px] sm:rounded-[var(--radius-lg)] w-full sm:max-w-lg animate-scale-in flex flex-col max-h-[90vh]">
         {/* Header */}
@@ -240,6 +241,7 @@ export function UploadMaterialModal({ batchId, onClose }) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
