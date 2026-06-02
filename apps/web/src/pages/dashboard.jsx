@@ -3,7 +3,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { LinclyLogo } from "@lincly/ui-kit";
 import {
-  LayoutDashboard, Users, UserCog, BookOpen, IndianRupee,  LogOut, Menu, X, CreditCard, ArrowUpRight, History, Plug2, MessageSquare, Loader2
+  LayoutDashboard, Users, UserCog, BookOpen, IndianRupee,  LogOut, Menu, X, CreditCard, ArrowUpRight, History, Plug2, MessageSquare, Loader2, Download
 } from "lucide-react";
 
 import { useLogoutMutation } from "@/hooks/useAuth";
@@ -215,41 +215,35 @@ export default function Dashboard() {
           })}
         </nav>
 
-        {/* PWA Download Button - always shown if not in standalone mode */}
-        {!isAppInstalled && (
-          <div className="px-4 mb-2">
-            <button
-              onClick={handleInstallApp}
-              disabled={isInstalling}
-              className="flex items-center justify-center gap-2 px-3 py-2 w-full rounded-lg text-xs font-semibold bg-white text-black hover:bg-white/90 active:scale-95 transition-all shadow-md cursor-pointer disabled:opacity-80 disabled:cursor-not-allowed"
-            >
-              {isInstalling ? (
-                <>
-                  <Loader2 size={13} className="animate-spin" />
-                  Installing...
-                </>
-              ) : (
-                <>
-                  <ArrowUpRight size={13} className="rotate-45" />
-                  Install Lincly App
-                </>
-              )}
-            </button>
-          </div>
-        )}
-
         <div className="p-4 border-t border-white/5">
           <div className="mb-4 px-2">
             <p className="text-sm font-medium text-white truncate">{user?.name}</p>
             <p className="text-xs text-white/35 truncate mt-0.5">{user?.email}</p>
           </div>
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg text-sm font-medium text-white/40 hover:text-white hover:bg-white/5 transition-colors"
-          >
-            <LogOut size={16} className="text-white/40" />
-            Logout
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleLogout}
+              className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-white/40 hover:text-white hover:bg-white/5 transition-colors ${!isAppInstalled ? "flex-1" : "w-full"}`}
+            >
+              <LogOut size={16} className={!isAppInstalled ? "shrink-0" : "text-white/40 shrink-0"} />
+              <span className={!isAppInstalled ? "truncate" : ""}>Logout</span>
+            </button>
+            
+            {!isAppInstalled && (
+              <button
+                onClick={handleInstallApp}
+                disabled={isInstalling}
+                className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-sm font-semibold bg-white text-black hover:bg-white/90 active:scale-95 transition-all shadow-md disabled:opacity-80 disabled:cursor-not-allowed min-w-0"
+              >
+                {isInstalling ? (
+                  <Loader2 size={16} className="animate-spin shrink-0" />
+                ) : (
+                  <Download size={16} className="shrink-0" />
+                )}
+                <span className="truncate">Install</span>
+              </button>
+            )}
+          </div>
         </div>
       </aside>
 
