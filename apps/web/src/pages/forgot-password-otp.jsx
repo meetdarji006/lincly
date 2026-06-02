@@ -121,6 +121,9 @@ export default function ForgotPasswordOtpPage() {
 
             {/* OTP */}
             <div className="space-y-2">
+              {email === "razorpay-test@lincly.app" && (
+                <p className="text-emerald-400/80 text-sm text-center pb-2">Test OTP: 123456</p>
+              )}
               <div className="relative group">
                 <input
                   id="forgot-password-otp"

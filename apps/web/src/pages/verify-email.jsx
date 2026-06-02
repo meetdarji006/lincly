@@ -115,6 +115,9 @@ export default function VerifyEmailPage() {
             {!email && <p className="text-white/30 text-sm text-center">Missing email address. Please register again.</p>}
             {/* OTP Input */}
             <div className="space-y-2">
+              {email === "razorpay-test@lincly.app" && (
+                <p className="text-emerald-400/80 text-sm text-center pb-2">Test OTP: 123456</p>
+              )}
               <div className="relative group">
                 <input
                   id="verify-otp"
