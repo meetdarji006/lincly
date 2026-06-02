@@ -13,6 +13,7 @@ import {
   GraduationCap,
   UserCog,
   Users,
+  Download,
 } from "lucide-react";
 import { useLogoutMutation } from "@/hooks/useAuth";
 import { ROLES } from "@lincly/shared/constants";
@@ -93,13 +94,25 @@ export default function Dashboard() {
         <Link to="/dashboard" className="flex items-center gap-2">
           <LinclyLogo size={32} />
         </Link>
-        <button
-          onClick={() => logout()}
-          className="p-2 text-white/40 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-all active:scale-95"
-          aria-label="Logout"
-        >
-          <LogOut size={18} />
-        </button>
+        <div className="flex items-center gap-2">
+          {!isAppInstalled && installPromptEvent && (
+            <button
+              onClick={handleInstallApp}
+              className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-black bg-white hover:bg-white/90 rounded-lg transition-all active:scale-95 shadow-md"
+              aria-label="Install App"
+            >
+              <Download size={14} />
+              <span className="font-semibold">Install</span>
+            </button>
+          )}
+          <button
+            onClick={() => logout()}
+            className="p-2 text-white/40 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-all active:scale-95"
+            aria-label="Logout"
+          >
+            <LogOut size={18} />
+          </button>
+        </div>
       </header>
 
       {/* DESKTOP SIDEBAR */}
