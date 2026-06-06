@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Mail, ArrowRight, ShieldCheck, Loader2 } from "lucide-react";
+import { Mail, ArrowRight, ShieldCheck, Loader2, AlertCircle } from "lucide-react";
 import { LinclyLogo, AuthSideBanner } from "@lincly/ui-kit";
 import { useForgotPasswordMutation } from "@/hooks/useAuth";
 
@@ -55,8 +55,9 @@ export default function ForgotPasswordPage() {
             {/* Form state */}
             <form className="space-y-5" onSubmit={handleSubmit} id="portal-forgot-password-form">
                 {errorMessage && (
-                  <div className="p-3 bg-white/5 border border-white/10 rounded-lg">
-                    <p className="text-white/50 text-sm font-medium">{errorMessage}</p>
+                  <div className="flex gap-2 items-start p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+                    <AlertCircle size={15} className="mt-0.5 shrink-0" />
+                    <p className="font-medium">{errorMessage}</p>
                   </div>
                 )}
 

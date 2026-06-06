@@ -114,61 +114,76 @@ export function AttendanceTab({ batch }) {
 
   return (
     <div className="bg-white/[0.02] border border-white/8 rounded-2xl overflow-hidden min-w-0 max-w-full">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between px-4 sm:px-5 py-4 sm:py-5 border-b border-white/8 gap-3 sm:gap-0 bg-white/[0.01]">
-        <div className="flex items-center gap-2 sm:gap-3">
-          <ClipboardCheck size={18} className="text-white/60" />
-          <h2 className="text-base sm:text-lg font-semibold text-white">Daily Attendance</h2>
-          <span className="px-2 py-0.5 bg-white/5 text-white/40 text-xs rounded-full font-medium">
-            {batch.students?.length || 0}
-          </span>
+      {/* ── Top Header ── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between px-4 sm:px-5 py-4 border-b border-white/8 gap-4 sm:gap-0 bg-white/[0.01]">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ClipboardCheck size={18} className="text-white/60" />
+            <h2 className="text-base sm:text-lg font-semibold text-white">Daily Attendance</h2>
+            <span className="hidden sm:inline-flex px-2 py-0.5 bg-white/5 text-white/40 text-xs rounded-full font-medium">
+              {batch.students?.length || 0}
+            </span>
+          </div>
+          {/* Mobile Save Button */}
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saveMutation.isPending || isLoading}
+            className="sm:hidden px-4 py-1.5 bg-white text-black text-xs font-semibold rounded-lg transition-all disabled:opacity-50 cursor-pointer"
+          >
+            {saveMutation.isPending ? "Saving..." : "Save"}
+          </button>
         </div>
 
         <div className="flex items-center gap-3">
           <input
             type="date"
             value={date}
+            max={new Intl.DateTimeFormat("en-CA").format(new Date())}
             onChange={(e) => setDate(e.target.value)}
-            className="px-3 py-1.5 bg-white/[0.02] border border-white/8 rounded-lg text-sm text-white placeholder:text-white/20 outline-none focus:border-white/20 transition-all duration-300"
+            className="w-full sm:w-auto px-3 py-1.5 bg-white/[0.02] border border-white/8 rounded-lg text-sm text-white placeholder:text-white/20 outline-none focus:border-white/20 transition-all duration-300"
           />
+          {/* Desktop Save Button */}
           <button
             type="button"
             onClick={handleSave}
             disabled={saveMutation.isPending || isLoading}
-            className="px-4 py-1.5 bg-white text-black hover:bg-white/90 text-sm font-semibold rounded-lg transition-all duration-300 disabled:opacity-50 cursor-pointer"
+            className="hidden sm:block px-4 py-1.5 bg-white text-black hover:bg-white/90 text-sm font-semibold rounded-lg transition-all duration-300 disabled:opacity-50 cursor-pointer"
           >
             {saveMutation.isPending ? "Saving..." : "Save"}
           </button>
         </div>
       </div>
 
+      {/* ── Summary Stats ── */}
       {(batch.students?.length || 0) > 0 && !isLoading && (
-        <div className="px-4 sm:px-5 py-3 border-b border-white/8 bg-white/[0.01] flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
+        <div className="px-4 sm:px-5 py-3 border-b border-white/8 bg-white/[0.01] flex flex-wrap items-center gap-3 sm:gap-4">
+          <div className="flex items-center gap-1.5 bg-white/[0.02] border border-white/5 px-2 py-1 rounded-lg">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
             <span className="text-xs text-white/60">
-              Present <strong className="text-emerald-400 font-semibold">{stats.present}</strong>
+              <span className="hidden sm:inline">Present </span><strong className="text-emerald-400 font-semibold">{stats.present}</strong>
             </span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-rose-500 inline-block" />
+          <div className="flex items-center gap-1.5 bg-white/[0.02] border border-white/5 px-2 py-1 rounded-lg">
+            <span className="w-2 h-2 rounded-full bg-rose-500 inline-block shadow-[0_0_8px_rgba(244,63,94,0.5)]" />
             <span className="text-xs text-white/60">
-              Absent <strong className="text-rose-400 font-semibold">{stats.absent}</strong>
+              <span className="hidden sm:inline">Absent </span><strong className="text-rose-400 font-semibold">{stats.absent}</strong>
             </span>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 bg-white/[0.02] border border-white/5 px-2 py-1 rounded-lg">
             <span className="w-2 h-2 rounded-full bg-white/20 inline-block" />
             <span className="text-xs text-white/60">
-              Unmarked <strong className="text-white/40">{stats.unmarked}</strong>
+              <span className="hidden sm:inline">Unmarked </span><strong className="text-white/40">{stats.unmarked}</strong>
             </span>
           </div>
           <div className="flex-1 min-w-[80px] hidden sm:block">
-            <div className="h-1.5 rounded-full bg-white/5 overflow-hidden flex">
+            <div className="h-1.5 rounded-full bg-white/5 overflow-hidden flex shadow-inner">
               <div
-                className="bg-emerald-500 transition-all duration-300"
+                className="bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300"
                 style={{ width: `${stats.total ? (stats.present / stats.total) * 100 : 0}%` }}
               />
               <div
-                className="bg-rose-500 transition-all duration-300"
+                className="bg-gradient-to-r from-rose-500 to-red-400 transition-all duration-300"
                 style={{ width: `${stats.total ? (stats.absent / stats.total) * 100 : 0}%` }}
               />
             </div>
@@ -176,26 +191,18 @@ export function AttendanceTab({ batch }) {
         </div>
       )}
 
-      <div className="px-4 sm:px-5 py-3.5 border-b border-white/8 bg-white/[0.015] flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-        <div className="flex items-center gap-3 shrink-0">
-          <span className="text-xs font-medium text-white/50">Quick:</span>
-          <button type="button" onClick={() => markAll("present")} className="text-xs text-emerald-400 font-medium hover:text-emerald-300 hover:underline cursor-pointer">
-            Mark All Present
-          </button>
-          <span className="text-white/20 text-xs">•</span>
-          <button type="button" onClick={() => markAll("absent")} className="text-xs text-rose-400 font-medium hover:text-rose-300 hover:underline cursor-pointer">
-            Mark All Absent
-          </button>
-        </div>
-        <div className="flex items-center gap-2 sm:ml-auto">
-          <div className="relative">
+      {/* ── Toolbar ── */}
+      <div className="px-4 sm:px-5 py-3 border-b border-white/8 bg-white/[0.015] flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+        {/* Search & Filter - Stacks on top in mobile for easier reach */}
+        <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-auto order-1 sm:order-2">
+          <div className="relative flex-1 sm:flex-none">
             <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/30" />
             <input
               type="text"
-              placeholder="Search student..."
+              placeholder="Search..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 pr-8 py-1.5 bg-white/[0.02] border border-white/8 rounded-lg text-xs text-white placeholder:text-white/20 outline-none focus:border-white/20 w-44 sm:w-52 transition-all duration-300"
+              className="w-full sm:w-52 pl-8 pr-8 py-1.5 bg-white/[0.02] border border-white/8 rounded-lg text-xs text-white placeholder:text-white/20 outline-none focus:border-white/20 transition-all duration-300"
             />
             {search && (
               <button
@@ -210,13 +217,24 @@ export function AttendanceTab({ batch }) {
           <button
             type="button"
             onClick={() => setShowUnmarkedOnly((v) => !v)}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all duration-300 whitespace-nowrap cursor-pointer ${
+            className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg border transition-all duration-300 whitespace-nowrap cursor-pointer shrink-0 ${
               showUnmarkedOnly
                 ? "bg-white/10 text-white border-white/20"
                 : "bg-white/5 text-white/50 border-white/8 hover:bg-white/10 hover:text-white"
             }`}
           >
-            {showUnmarkedOnly ? "Unmarked only ✕" : "Unmarked only"}
+            {showUnmarkedOnly ? "All" : "Unmarked"}
+          </button>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="flex items-center gap-2 shrink-0 order-2 sm:order-1 border-t border-white/5 sm:border-t-0 pt-3 sm:pt-0">
+          <span className="hidden sm:inline text-xs font-medium text-white/50">Quick:</span>
+          <button type="button" onClick={() => markAll("present")} className="flex-1 sm:flex-none px-3 py-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-lg text-xs font-semibold hover:bg-emerald-500/20 cursor-pointer text-center transition-colors">
+            All Present
+          </button>
+          <button type="button" onClick={() => markAll("absent")} className="flex-1 sm:flex-none px-3 py-1.5 bg-rose-500/10 text-rose-400 border border-rose-500/20 rounded-lg text-xs font-semibold hover:bg-rose-500/20 cursor-pointer text-center transition-colors">
+            All Absent
           </button>
         </div>
       </div>

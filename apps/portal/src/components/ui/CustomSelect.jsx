@@ -35,7 +35,7 @@ export default function CustomSelect({
   };
 
   return (
-    <div ref={containerRef} className={`relative ${className}`}>
+    <div ref={containerRef} className={`relative w-full ${className}`}>
       {label && (
         <span className="block text-xs font-semibold tracking-wide text-white/50 uppercase mb-1.5">
           {label}

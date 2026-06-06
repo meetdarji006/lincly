@@ -50,8 +50,13 @@ export const createAndAssignTeacherAPI = async ({ batchId, ...data }) => {
   return response.data;
 };
 
-export const assignSubjectAPI = async ({ batchId, ...data }) => {
+export const assignSubjectAPI = async ({ batchId, data }) => {
   const response = await apiClient.post(`/batches/${batchId}/subjects`, data);
+  return response.data;
+};
+
+export const updateSubjectAPI = async ({ batchId, subjectId, data }) => {
+  const response = await apiClient.put(`/batches/${batchId}/subjects/${subjectId}`, data);
   return response.data;
 };
 

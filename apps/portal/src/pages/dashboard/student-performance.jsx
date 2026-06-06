@@ -2,12 +2,13 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X, User, Phone, BookOpen, TrendingUp, CheckSquare, Award, AlertCircle } from "lucide-react";
 import { useStudentPerformanceQuery } from "@/hooks/useStudentPerformance";
+import { Skeleton } from "@lincly/ui-kit";
 
 // ── Helpers ──────────────────────────────────────────────
 function getScoreColor(pct) {
-  if (pct >= 75) return "#10b981"; // modern emerald green
-  if (pct >= 50) return "#f59e0b"; // modern amber
-  return "#f43f5e"; // modern rose red
+  if (pct >= 75) return "#3ecf8e"; // sea green brand color
+  if (pct >= 50) return "#f59e0b"; // amber warning
+  return "#ef4444"; // red alert
 }
 
 function getScoreLabel(pct) {
@@ -27,7 +28,7 @@ function RadialRing({ percentage, size = 140, stroke = 12, label }) {
   return (
     <div className="flex flex-col items-center gap-2">
       <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.02)" strokeWidth={stroke} />
         <circle
           cx={size / 2} cy={size / 2} r={r} fill="none"
           stroke={color} strokeWidth={stroke}
@@ -43,7 +44,7 @@ function RadialRing({ percentage, size = 140, stroke = 12, label }) {
           {percentage}%
         </text>
       </svg>
-      {label && <span className="text-xs text-white/40 font-medium">{label}</span>}
+      {label && <span className="text-[10px] font-bold text-white/35 uppercase tracking-wider">{label}</span>}
     </div>
   );
 }
@@ -56,7 +57,7 @@ function ProgressBar({ label, value, max, percentage, sublabel }) {
       <div className="flex justify-between items-center">
         <span className="text-sm text-white/80 font-medium">{label}</span>
         <div className="flex items-center gap-2">
-          {sublabel && <span className="text-xs text-white/35">{sublabel}</span>}
+          {sublabel && <span className="text-[10px] text-white/35 font-bold uppercase tracking-wider">{sublabel}</span>}
           <span className="text-sm font-semibold" style={{ color }}>{percentage}%</span>
         </div>
       </div>
@@ -73,22 +74,16 @@ function ProgressBar({ label, value, max, percentage, sublabel }) {
 // ── KPI Card ─────────────────────────────────────────────
 function KpiCard({ icon: Icon, label, value, sublabel, color }) {
   return (
-    <div
-      className="flex flex-col gap-2 p-4 rounded-xl border transition-all"
-      style={{
-        background: `rgba(${color === "#10b981" ? "16,185,129" : color === "#f59e0b" ? "245,158,11" : "244,63,94"}, 0.02)`,
-        borderColor: `rgba(${color === "#10b981" ? "16,185,129" : color === "#f59e0b" ? "245,158,11" : "244,63,94"}, 0.15)`
-      }}
-    >
+    <div className="flex flex-col gap-2 p-4 rounded-xl border border-white/5 bg-white/[0.005] shadow-inner transition-all duration-300 hover:border-white/10">
       <div className="flex items-center gap-2">
-        <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `${color}15` }}>
+        <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-white/5 border border-white/5">
           <Icon size={16} style={{ color }} />
         </div>
-        <span className="text-xs text-white/40 font-semibold uppercase tracking-wider">{label}</span>
+        <span className="text-[10px] text-white/35 font-bold uppercase tracking-wider">{label}</span>
       </div>
-      <div className="flex items-end justify-between">
-        <span className="text-2xl font-bold text-white/80">{value}%</span>
-        {sublabel && <span className="text-xs text-white/40 pb-0.5">{sublabel}</span>}
+      <div className="flex items-end justify-between mt-1">
+        <span className="text-2xl font-bold text-white tracking-tight">{value}%</span>
+        {sublabel && <span className="text-[10px] text-white/35 font-medium pb-0.5">{sublabel}</span>}
       </div>
     </div>
   );
@@ -98,28 +93,23 @@ function KpiCard({ icon: Icon, label, value, sublabel, color }) {
 function SectionHeader({ icon: Icon, title, accent = "#818cf8" }) {
   return (
     <div className="flex items-center gap-2.5 mb-4">
-      <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: `${accent}20` }}>
+      <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-white/5 border border-white/5">
         <Icon size={14} style={{ color: accent }} />
       </div>
-      <h3 className="text-sm font-bold text-white/70 uppercase tracking-wider">{title}</h3>
-      <div className="flex-1 h-px bg-white/[0.08]" />
+      <h3 className="text-xs font-bold text-white/35 uppercase tracking-wider">{title}</h3>
+      <div className="flex-1 h-px bg-white/[0.06]" />
     </div>
   );
 }
 
-// ── Skeleton ──────────────────────────────────────────────
-function Skeleton({ className = "" }) {
-  return <div className={`animate-pulse bg-white/[0.03] rounded-lg ${className}`} />;
-}
-
 function LoadingSkeleton() {
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6 p-5 animate-pulse">
       <div className="flex items-center gap-4">
         <Skeleton className="w-16 h-16 rounded-2xl" />
         <div className="space-y-2 flex-1">
-          <Skeleton className="h-5 w-40" />
-          <Skeleton className="h-3 w-28" />
+          <Skeleton className="h-5 w-40 rounded-md" />
+          <Skeleton className="h-3.5 w-28 rounded-md" />
           <div className="flex gap-2 mt-1">
             <Skeleton className="h-5 w-16 rounded-full" />
             <Skeleton className="h-5 w-20 rounded-full" />
@@ -127,10 +117,12 @@ function LoadingSkeleton() {
         </div>
       </div>
       <div className="grid grid-cols-3 gap-3">
-        <Skeleton className="h-24" /><Skeleton className="h-24" /><Skeleton className="h-24" />
+        <Skeleton.Card height={96} />
+        <Skeleton.Card height={96} />
+        <Skeleton.Card height={96} />
       </div>
-      <Skeleton className="h-48" />
-      <Skeleton className="h-64" />
+      <Skeleton.Card height={160} />
+      <Skeleton.Card height={200} />
     </div>
   );
 }
@@ -169,29 +161,29 @@ export default function StudentPerformancePanel({ studentId, studentName, onClos
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[90]"
+        className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[90]"
         onClick={onClose}
       />
 
       {/* Drawer */}
       <div
         ref={panelRef}
-        className="fixed right-0 top-0 bottom-0 z-[100] flex flex-col bg-[#0c0c0c] border-l border-white/8 shadow-[-4px_0_24px_rgba(0,0,0,0.5)] backdrop-blur-md"
+        className="fixed right-0 top-0 bottom-0 z-[100] flex flex-col bg-[#050505] border-l border-white/5 shadow-[-4px_0_24px_rgba(0,0,0,0.5)]"
         style={{
           width: "min(600px, 100vw)",
           animation: "slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
         }}
       >
         {/* ── Drawer Header ── */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/8 bg-white/[0.01] shrink-0">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-white/5 bg-black-2 shrink-0">
           <div className="flex items-center gap-2">
             <TrendingUp size={18} className="text-white/60" />
-            <h2 className="text-sm font-semibold text-white">Student Performance</h2>
+            <h2 className="text-sm font-bold text-white uppercase tracking-wider">Student Performance</h2>
           </div>
           <button
             id="close-performance-panel"
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg text-white/40 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-white/45 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -218,7 +210,7 @@ export default function StudentPerformancePanel({ studentId, studentName, onClos
               <div className="flex items-start gap-4">
                 <div
                   className="w-16 h-16 rounded-2xl flex items-center justify-center text-xl font-bold text-white shrink-0"
-                  style={{ background: "linear-gradient(135deg, #818cf8, #6366f1)" }}
+                  style={{ background: "linear-gradient(135deg, #3ecf8e, #10b981)" }}
                 >
                   {initials}
                 </div>
@@ -226,16 +218,16 @@ export default function StudentPerformancePanel({ studentId, studentName, onClos
                   <h2 className="text-lg font-bold text-white leading-tight">{student.name}</h2>
                   <p className="text-sm text-white/40 mt-0.5">{student.email}</p>
                   <div className="flex flex-wrap gap-1.5 mt-2">
-                    <span className="px-2 py-0.5 text-[11px] bg-white/5 text-white/70 border border-white/8 rounded-full font-medium">
+                    <span className="px-2 py-0.5 text-[11px] bg-white/5 text-white/70 border border-white/5 rounded-full font-medium">
                       Std {student.standard}
                     </span>
                     {batches.map((b) => (
-                      <span key={b.batchId} className="px-2 py-0.5 text-[11px] bg-white/5 text-white/50 border border-white/8 rounded-full">
+                      <span key={b.batchId} className="px-2 py-0.5 text-[11px] bg-white/5 text-white/50 border border-white/5 rounded-full">
                         {b.batchName}
                       </span>
                     ))}
                   </div>
-                  <div className="flex items-center gap-4 mt-2 text-xs text-white/35">
+                  <div className="flex items-center gap-4 mt-2.5 text-xs text-white/35">
                     <span className="flex items-center gap-1">
                       <Phone size={10} />
                       {student.phone}
@@ -248,10 +240,10 @@ export default function StudentPerformancePanel({ studentId, studentName, onClos
                 </div>
 
                 {/* Composite ring */}
-                <div className="shrink-0 flex flex-col items-center gap-1">
+                <div className="shrink-0 flex flex-col items-center gap-1.5">
                   <RadialRing percentage={compositeScore} size={88} stroke={8} />
                   <span
-                    className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
+                    className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
                     style={{
                       color: getScoreColor(compositeScore),
                       background: `${getScoreColor(compositeScore)}15`,
@@ -269,7 +261,7 @@ export default function StudentPerformancePanel({ studentId, studentName, onClos
                   label="Attendance"
                   value={attendance.overall.percentage}
                   sublabel={`${attendance.overall.present}/${attendance.overall.total}`}
-                  color="#10b981"
+                  color="#3ecf8e"
                 />
                 <KpiCard
                   icon={BookOpen}
@@ -289,7 +281,7 @@ export default function StudentPerformancePanel({ studentId, studentName, onClos
 
               {/* ── Attendance Section ── */}
               <div>
-                <SectionHeader icon={User} title="Attendance" accent="#10b981" />
+                <SectionHeader icon={User} title="Attendance" accent="#3ecf8e" />
                 <div className="space-y-3">
                   {attendance.byBatch.length > 0 ? (
                     attendance.byBatch.map((b) => (
@@ -314,26 +306,26 @@ export default function StudentPerformancePanel({ studentId, studentName, onClos
                 {tests.byTest.length === 0 ? (
                   <p className="text-sm text-white/40 italic">No test scores recorded yet.</p>
                 ) : (
-                  <div className="rounded-xl border border-white/8 overflow-hidden bg-white/[0.01]">
+                  <div className="rounded-xl border border-white/5 overflow-hidden bg-white/[0.005]">
                     {/* Header */}
-                    <div className="grid grid-cols-[1fr_auto_auto_90px] gap-2 px-4 py-2 bg-white/[0.01] border-b border-white/8">
-                      <span className="text-[11px] font-semibold text-white/35 uppercase tracking-wider">Test</span>
-                      <span className="text-[11px] font-semibold text-white/35 uppercase tracking-wider text-right">Batch</span>
-                      <span className="text-[11px] font-semibold text-white/35 uppercase tracking-wider text-right">Score</span>
-                      <span className="text-[11px] font-semibold text-white/35 uppercase tracking-wider text-right">%</span>
+                    <div className="grid grid-cols-[1fr_auto_auto_90px] gap-2 px-4 py-2 bg-black-2 border-b border-white/5">
+                      <span className="text-[10px] font-bold text-white/35 uppercase tracking-wider">Test</span>
+                      <span className="text-[10px] font-bold text-white/35 uppercase tracking-wider text-right">Batch</span>
+                      <span className="text-[10px] font-bold text-white/35 uppercase tracking-wider text-right">Score</span>
+                      <span className="text-[10px] font-bold text-white/35 uppercase tracking-wider text-right">Status</span>
                     </div>
                     {/* Rows */}
                     <div className="divide-y divide-white/5">
                       {tests.byTest.map((t) => {
                         const color = getScoreColor(t.percentage);
                         return (
-                          <div key={t.testId} className="grid grid-cols-[1fr_auto_auto_90px] gap-2 px-4 py-3 items-center hover:bg-white/[0.01] transition-colors">
+                          <div key={t.testId} className="grid grid-cols-[1fr_auto_auto_90px] gap-2 px-4 py-3 items-center hover:bg-white/[0.01] transition-all">
                             <div className="min-w-0">
                               <p className="text-sm font-medium text-white/80 truncate">{t.title}</p>
-                              <p className="text-xs text-white/35">{t.subject} · {t.date}</p>
+                              <p className="text-xs text-white/35 mt-0.5">{t.subject} · {t.date}</p>
                             </div>
                             <span className="text-xs text-white/45 whitespace-nowrap">{t.batchName}</span>
-                            <span className="text-sm text-white/60 font-medium text-right whitespace-nowrap">
+                            <span className="text-sm text-white/60 font-semibold text-right whitespace-nowrap">
                               {t.score}/{t.maxMarks}
                             </span>
                             <div className="flex items-center gap-2 justify-end">
@@ -374,33 +366,30 @@ export default function StudentPerformancePanel({ studentId, studentName, onClos
               </div>
 
               {/* ── Overall Score ── */}
-              <div
-                className="rounded-xl p-5 border border-white/8 flex items-center gap-6"
-                style={{ background: "rgba(255,255,255,0.01)" }}
-              >
+              <div className="rounded-xl p-5 border border-white/5 flex items-center gap-6 bg-white/[0.005] shadow-inner">
                 <RadialRing percentage={compositeScore} size={110} stroke={10} />
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <Award size={16} className="text-white/60" />
-                    <h4 className="text-sm font-semibold text-white">Overall Performance Score</h4>
+                    <h4 className="text-sm font-bold text-white uppercase tracking-wider">Overall Performance Score</h4>
                   </div>
-                  <p className="text-xs text-white/40 mb-3">Weighted composite across all metrics</p>
+                  <p className="text-xs text-white/35 mb-3 font-semibold uppercase tracking-wider">Weighted composite across all metrics</p>
                   <div className="space-y-1.5 text-xs">
                     <div className="flex justify-between text-white/50">
                       <span>Attendance (35%)</span>
-                      <span className="font-medium" style={{ color: getScoreColor(attendance.overall.percentage) }}>
+                      <span className="font-semibold" style={{ color: getScoreColor(attendance.overall.percentage) }}>
                         {attendance.overall.percentage}%
                       </span>
                     </div>
                     <div className="flex justify-between text-white/50">
                       <span>Tests (45%)</span>
-                      <span className="font-medium" style={{ color: getScoreColor(tests.overall.avgPercentage) }}>
+                      <span className="font-semibold" style={{ color: getScoreColor(tests.overall.avgPercentage) }}>
                         {tests.overall.avgPercentage}%
                       </span>
                     </div>
                     <div className="flex justify-between text-white/50">
                       <span>Assignments (20%)</span>
-                      <span className="font-medium" style={{ color: getScoreColor(assignments.overall.percentage) }}>
+                      <span className="font-semibold" style={{ color: getScoreColor(assignments.overall.percentage) }}>
                         {assignments.overall.percentage}%
                       </span>
                     </div>

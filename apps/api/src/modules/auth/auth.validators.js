@@ -35,3 +35,10 @@ export function parseResetPassword(body) {
   if (newPassword.length < 8) throw new ValidationError("Password must be at least 8 characters");
   return { email: email.toLowerCase().trim(), otp, newPassword };
 }
+
+export function parseChangePassword(body) {
+  const { currentPassword, newPassword } = body;
+  if (!currentPassword || !newPassword) throw new ValidationError("Current and new passwords are required");
+  if (newPassword.length < 8) throw new ValidationError("New password must be at least 8 characters");
+  return { currentPassword, newPassword };
+}

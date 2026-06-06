@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowRight, Eye, EyeOff, KeyRound, RefreshCw, Loader2 } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, KeyRound, RefreshCw, Loader2, AlertCircle } from "lucide-react";
 import { LinclyLogo, AuthSideBanner } from "@lincly/ui-kit";
 import { useResetPasswordMutation, useForgotPasswordMutation } from "@/hooks/useAuth";
 
@@ -86,16 +86,18 @@ export default function ResetPasswordPage() {
 
             <form className="space-y-5" onSubmit={handleSubmit} id="portal-reset-password-form">
               {(errorMessage || validationError) && (
-                <div className="p-3 bg-white/5 border border-white/10 rounded-lg">
-                  <p className="text-white/50 text-sm font-medium">{validationError || errorMessage}</p>
+                <div className="flex gap-2 items-start p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+                  <AlertCircle size={15} className="mt-0.5 shrink-0" />
+                  <p className="font-medium">{validationError || errorMessage}</p>
                 </div>
               )}
 
               {!email && !otp && (
-                <div className="p-3 bg-white/5 border border-white/10 rounded-lg">
-                  <p className="text-white/50 text-sm font-medium">
+                <div className="flex gap-2 items-start p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+                  <AlertCircle size={15} className="mt-0.5 shrink-0" />
+                  <p className="font-medium">
                     Session expired.{" "}
-                    <Link to="/forgot-password" className="underline text-white hover:text-white/85">
+                    <Link to="/forgot-password" className="underline hover:text-red-300">
                       Request a new reset code.
                     </Link>
                   </p>

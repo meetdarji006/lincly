@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2 } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { LinclyLogo, AuthSideBanner } from "@lincly/ui-kit";
 import { useLoginMutation } from "@/hooks/useAuth";
@@ -67,7 +67,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-black flex w-full font-sans" id="portal-login-page">
+    <div className="min-h-screen bg-black flex w-full font-sans animate-fade-in" id="portal-login-page">
       <div className="w-full lg:w-[40%] flex flex-col relative z-10 border-r border-white/5 bg-black">
         <nav className="relative z-10 flex items-center justify-between px-6 sm:px-12 pt-8 pb-4">
           <Link to="/login">
@@ -78,7 +78,7 @@ export default function LoginPage() {
         <main className="flex-1 flex items-center justify-center px-6 sm:px-12 pt-4 pb-10 mt-8 lg:mt-0">
           <div className="w-full max-w-[420px] animate-fade-in-up">
             <div className="mb-8">
-              <p className="text-[10px] font-semibold tracking-wider text-white/50 uppercase mb-1.5">Classroom</p>
+              <p className="text-[10px] font-bold tracking-wider text-white/35 uppercase mb-1.5">Classroom</p>
               <h1 className="text-[32px] font-semibold text-white leading-tight tracking-tight mb-2">
                 Welcome back
               </h1>
@@ -89,14 +89,23 @@ export default function LoginPage() {
 
             <form className="space-y-5" onSubmit={handleLogin} id="portal-login-form">
               {successMsg && (
-                <div className="p-3 bg-white/5 border border-white/10 rounded-lg">
-                  <p className="text-white/80 text-sm font-medium">{successMsg}</p>
+                <div className="flex items-start gap-2.5 p-3 bg-accent-400/10 border border-accent-400/20 rounded-lg animate-fade-in">
+                  <CheckCircle2 size={15} className="text-accent-400 mt-0.5 shrink-0" />
+                  <p className="text-accent-400 text-sm font-medium">{successMsg}</p>
                 </div>
               )}
 
-              {(errorMessage || forbiddenMsg) && (
-                <div className="p-3 bg-white/5 border border-white/10 rounded-lg">
-                  <p className="text-white/50 text-sm font-medium">{forbiddenMsg || errorMessage}</p>
+              {forbiddenMsg && (
+                <div className="flex items-start gap-2.5 p-3 bg-red-500/10 border border-red-500/20 rounded-lg animate-fade-in">
+                  <AlertCircle size={15} className="text-red-400 mt-0.5 shrink-0" />
+                  <p className="text-red-400 text-sm font-medium">{forbiddenMsg}</p>
+                </div>
+              )}
+
+              {errorMessage && (
+                <div className="flex items-start gap-2.5 p-3 bg-red-500/10 border border-red-500/20 rounded-lg animate-fade-in">
+                  <AlertCircle size={15} className="text-red-400 mt-0.5 shrink-0" />
+                  <p className="text-red-400 text-sm font-medium">{errorMessage}</p>
                 </div>
               )}
 
@@ -175,13 +184,20 @@ export default function LoginPage() {
                   </>
                 )}
               </button>
+
+              {/* 2-step hint */}
+              <p className="text-center text-[12px] text-white/25 mt-1">
+                A verification code will be sent to your email after sign in.
+              </p>
             </form>
 
 
             <div className="mt-6">
               <a
-                href="https://lincly.me/login"
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-lg font-medium text-sm border border-white/10 bg-white/[0.02] text-white/70 hover:text-white hover:bg-white/5 transition-all duration-300 active:scale-[0.98]"
+                href={import.meta.env.VITE_WEB_URL || "https://lincly.me/login"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-lg font-medium text-sm border border-white/10 bg-white/[0.02] text-white/60 hover:text-white hover:bg-white/5 transition-all duration-300 active:scale-[0.98]"
               >
                 Login as Institute Owner
               </a>
@@ -189,7 +205,7 @@ export default function LoginPage() {
 
             <p className="text-center text-sm text-white/35 mt-6 font-light">
               Need an account?{" "}
-              <span className="text-white/50">Ask your institute to invite you.</span>
+              <span className="text-white/50 font-semibold">Ask your institute to invite you.</span>
             </p>
           </div>
         </main>

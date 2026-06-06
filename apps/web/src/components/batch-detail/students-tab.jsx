@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { Users, Plus, Edit2, Trash2, Search, X, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { useBatchStudentsQuery } from "@/hooks/useStudents";
+import { Skeleton } from "@lincly/ui-kit";
 
 const PAGE_SIZE = 10;
 
@@ -69,9 +70,17 @@ export function StudentsTab({ batch, onAssign, onRemove, onEdit }) {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-5 w-5 animate-spin text-accent-400" />
-          <span className="ml-2.5 text-sm text-white/40 font-medium animate-pulse">Loading students...</span>
+        <div className="w-full">
+          <div className="hidden sm:block">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton.TableRow key={i} cols={4} />
+            ))}
+          </div>
+          <div className="sm:hidden space-y-4 p-4 border-t border-white/5">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton.Card key={i} height={100} />
+            ))}
+          </div>
         </div>
       ) : students.length === 0 ? (
         <div className="px-5 py-12 text-center text-sm text-white/35">

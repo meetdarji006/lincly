@@ -69,36 +69,61 @@
   --radius-xl: 16px;
   --radius-2xl: 20px;
   --radius-pill: 9999px;
+
+  /* ── Skeleton shimmer & Layout ── */
+  --color-skeleton-base: rgba(255, 255, 255, 0.04);
+  --color-skeleton-shine: rgba(255, 255, 255, 0.09);
+  --sidebar-width: 240px;
+  --page-max-width: 1400px;
+  --nav-active-bg: rgba(255, 255, 255, 0.06);
+  --nav-active-border: var(--color-accent-400);
+}
+
+/* Skeleton shimmer utility */
+.skeleton {
+  background: linear-gradient(
+    90deg, 
+    var(--color-skeleton-base) 25%, 
+    var(--color-skeleton-shine) 50%, 
+    var(--color-skeleton-base) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-md);
 }
 
 /* ─── Base ─── */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 
-body {
-  font-family: var(--font-sans);
-  background: var(--color-black);
-  color: var(--color-text-primary);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  line-height: 1.6;
-}
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-black);
+    color: var(--color-text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.6;
+  }
 
-/* ─── Scrollbar ─── */
-::-webkit-scrollbar {
-  width: 5px;
-}
+  /* ─── Scrollbar ─── */
+  ::-webkit-scrollbar {
+    width: 5px;
+  }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
-::-webkit-scrollbar-thumb {
-  background: var(--color-text-muted);
-  border-radius: var(--radius-pill);
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-text-muted);
+    border-radius: var(--radius-pill);
+  }
 }
 
 /* ─── Gradients (utility classes) ─── */

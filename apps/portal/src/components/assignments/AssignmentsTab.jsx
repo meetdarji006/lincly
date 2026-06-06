@@ -70,55 +70,69 @@ export function AssignmentsTab({ batch, managedSubjectNames, assignableSubjects 
 
   return (
     <div className="bg-white/[0.02] border border-white/8 rounded-2xl overflow-hidden min-w-0 max-w-full">
-      <div className="flex flex-col gap-3 px-4 sm:px-5 py-3 sm:py-4 border-b border-white/8 bg-white/[0.01]">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 justify-between">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 min-w-0">
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-              <FileText size={18} className="text-white/60 shrink-0" />
-              <h2 className="text-base sm:text-lg font-semibold text-white truncate">Assignments</h2>
-              <span className="px-2 py-0.5 bg-white/5 text-white/40 text-xs rounded-full font-medium shrink-0 tabular-nums">
-                {assignments.length}
-                {myAssignmentsOnly && allAssignments.length !== assignments.length ? (
-                  <span className="text-white/30 font-normal">/{allAssignments.length}</span>
-                ) : null}
-              </span>
-            </div>
-            <label className="inline-flex items-center gap-2 cursor-pointer select-none shrink-0">
-              <input
-                type="checkbox"
-                checked={myAssignmentsOnly}
-                onChange={(e) => setMyAssignmentsOnly(e.target.checked)}
-                className="rounded border-white/10 bg-white/[0.02] text-white focus:ring-white/20 focus:ring-offset-0"
-              />
-              <span className="text-xs font-medium text-white/50 whitespace-nowrap">My assignments only</span>
-            </label>
+      {/* ── Top Header ── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between px-4 sm:px-5 py-4 border-b border-white/8 gap-4 sm:gap-0 bg-white/[0.01]">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <FileText size={18} className="text-white/60 shrink-0" />
+            <h2 className="text-base sm:text-lg font-semibold text-white truncate">Assignments</h2>
+            <span className="hidden sm:inline-flex px-2 py-0.5 bg-white/5 text-white/40 text-xs rounded-full font-medium tabular-nums">
+              {assignments.length}
+              {myAssignmentsOnly && allAssignments.length !== assignments.length ? (
+                <span className="text-white/30 font-normal">/{allAssignments.length}</span>
+              ) : null}
+            </span>
           </div>
-          <div className="flex flex-col gap-2 w-full sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 sm:gap-y-2 sm:w-auto sm:justify-end">
-            <div className="flex flex-row items-center gap-2 w-full sm:w-auto min-w-0">
-              <CustomSelect
-                value={subjectFilter}
-                onChange={setSubjectFilter}
-                options={subjectOptions}
-                placeholder="All subjects"
-                variant="sm"
-                className="min-w-0 flex-1 sm:min-w-[140px] sm:flex-initial"
-              />
-              <button
-                type="button"
-                onClick={() => setCreateOpen(true)}
-                disabled={!canCreateAssignments}
-                title={
-                  canCreateAssignments
-                    ? undefined
-                    : "You can only create assignments for subjects you teach in this batch"
-                }
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-1.5 bg-white text-black hover:bg-white/90 text-sm font-semibold rounded-lg transition-all duration-300 disabled:opacity-50 shrink-0 cursor-pointer"
-              >
-                <Plus size={16} />
-                New
-              </button>
-            </div>
+          {/* Mobile Create Button */}
+          <button
+            type="button"
+            onClick={() => setCreateOpen(true)}
+            disabled={!canCreateAssignments}
+            className="sm:hidden flex items-center gap-1.5 px-3 py-1.5 bg-white text-black text-xs font-semibold rounded-lg transition-all disabled:opacity-50 cursor-pointer"
+          >
+            <Plus size={14} />
+            New
+          </button>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-3 w-full sm:w-auto mt-3 sm:mt-0">
+          <button
+            type="button"
+            onClick={() => setMyAssignmentsOnly((v) => !v)}
+            className={`px-3 py-2 sm:py-1.5 text-xs sm:text-[11px] font-semibold rounded-lg border transition-all cursor-pointer whitespace-nowrap w-full sm:w-auto ${
+              myAssignmentsOnly
+                ? "bg-white/10 text-white border-white/20"
+                : "bg-white/5 text-white/50 border-white/8 hover:bg-white/10 hover:text-white"
+            }`}
+          >
+            {myAssignmentsOnly ? "All Assignments" : "My assignments only"}
+          </button>
+          
+          <div className="w-full sm:w-[160px]">
+            <CustomSelect
+              value={subjectFilter}
+              onChange={setSubjectFilter}
+              options={subjectOptions}
+              placeholder="All subjects"
+              variant="sm"
+            />
           </div>
+          
+          {/* Desktop Create Button */}
+          <button
+            type="button"
+            onClick={() => setCreateOpen(true)}
+            disabled={!canCreateAssignments}
+            title={
+              canCreateAssignments
+                ? undefined
+                : "You can only create assignments for subjects you teach in this batch"
+            }
+            className="hidden sm:flex items-center justify-center gap-1.5 px-4 py-1.5 bg-white text-black hover:bg-white/90 text-sm font-semibold rounded-lg transition-all duration-300 disabled:opacity-50 shrink-0 cursor-pointer"
+          >
+            <Plus size={16} />
+            New
+          </button>
         </div>
       </div>
 

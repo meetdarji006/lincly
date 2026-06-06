@@ -7,16 +7,16 @@ export default function TestPerformanceCard({ data }) {
     const tests = data || [];
 
     return (
-        <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-5 hover:bg-white/[0.035] hover:border-white/12 transition-all duration-200 flex-1 flex flex-col h-full justify-between animate-scale-in">
+        <div className="rounded-xl border border-white/5 bg-black-2 p-5 hover:border-white/10 hover:shadow-card-hover transition-all duration-300 flex-1 flex flex-col h-full justify-between animate-scale-in">
             <div>
                 <div className="mb-5 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 border border-white/8">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/5 border border-white/5">
                             <Award className="h-4 w-4 text-white/50" />
                         </div>
                         <div>
                             <h3 className="text-base font-semibold text-white tracking-tight">Performance</h3>
-                            <p className="text-[10px] font-semibold uppercase tracking-wider text-white/35">Top Marks</p>
+                            <p className="text-[10px] font-bold uppercase tracking-wider text-white/35 mt-0.5">Top Marks</p>
                         </div>
                     </div>
                 </div>
@@ -32,11 +32,11 @@ export default function TestPerformanceCard({ data }) {
                         const isGood = percentage >= 80;
                         const isWarning = percentage >= 50 && percentage < 80;
                         const colorClass = isGood 
-                            ? 'bg-gradient-to-r from-emerald-500 to-teal-400' 
+                            ? 'bg-accent-400' 
                             : isWarning 
-                                ? 'bg-gradient-to-r from-amber-500 to-orange-400' 
-                                : 'bg-gradient-to-r from-rose-500 to-red-400';
-                        const textClass = isGood ? 'text-emerald-400' : isWarning ? 'text-amber-400' : 'text-rose-400';
+                                ? 'bg-amber-500' 
+                                : 'bg-red-500';
+                        const textClass = isGood ? 'text-accent-400' : isWarning ? 'text-amber-400' : 'text-rose-400';
                         return (
                             <div key={test.id} className="group cursor-default">
                                 <div className="mb-1.5 flex items-end justify-between">
@@ -72,7 +72,7 @@ export default function TestPerformanceCard({ data }) {
             <div className="mt-4">
                 <button
                     onClick={() => navigate('/dashboard/tests')}
-                    className="flex w-full items-center justify-center rounded-lg border border-white/8 py-2 text-xs font-semibold text-white/50 hover:text-white hover:bg-white/5 hover:border-white/12 transition-all"
+                    className="flex w-full items-center justify-center rounded-lg border border-white/5 py-2 text-xs font-semibold text-white/50 hover:text-white hover:bg-white/5 hover:border-white/10 transition-all cursor-pointer"
                 >
                     View All Scores <ChevronRight size={13} className="ml-1" />
                 </button>

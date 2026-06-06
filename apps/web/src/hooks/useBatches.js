@@ -11,6 +11,7 @@ import {
   createAndAssignStudentAPI,
   createAndAssignTeacherAPI,
   assignSubjectAPI,
+  updateSubjectAPI,
   removeSubjectFromBatchAPI
 } from "@/api/batches";
 import { toast } from "@/stores/toast-store";
@@ -176,10 +177,8 @@ export const useCreateAndAssignTeacherMutation = () => {
 export function useAssignSubjectMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ batchId, data }) => {
-      const res = await apiClient.post(`/batches/${batchId}/subjects`, data);
-      return res.data;
-    },
+    mutationFn: ({ batchId, subjectName, teacherId }) =>
+      assignSubjectAPI({ batchId, data: { subjectName, teacherId } }),
     onSuccess: (_, { batchId }) => {
       queryClient.invalidateQueries({ queryKey: ["batch", batchId] });
       toast.success("Subject assigned successfully");
@@ -193,10 +192,8 @@ export function useAssignSubjectMutation() {
 export function useUpdateSubjectMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ batchId, subjectId, data }) => {
-      const res = await apiClient.put(`/batches/${batchId}/subjects/${subjectId}`, data);
-      return res.data;
-    },
+    mutationFn: ({ batchId, subjectId, data }) =>
+      updateSubjectAPI({ batchId, subjectId, data }),
     onSuccess: (_, { batchId }) => {
       queryClient.invalidateQueries({ queryKey: ["batch", batchId] });
       toast.success("Subject updated successfully");

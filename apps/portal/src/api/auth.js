@@ -39,3 +39,8 @@ export const getMeAPI = async () => {
   const response = await apiClient.get("/auth/me");
   return response.data;
 };
+
+export const changePasswordAPI = async (data) => {
+  const response = await apiClient.post("/auth/change-password", data);
+  return response.data;
+};

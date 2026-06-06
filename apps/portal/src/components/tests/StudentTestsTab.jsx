@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { usePaginatedStudentTestsQuery } from "@/hooks/useTests";
 import { Loader2 } from "lucide-react";
 import CustomSelect from "@/components/ui/CustomSelect";
+import { Skeleton } from "@lincly/ui-kit";
 
 export function StudentTestsTab({ batchId }) {
   const [search, setSearch] = useState("");
@@ -35,8 +36,17 @@ export function StudentTestsTab({ batchId }) {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center p-10 text-text-muted">
-        Loading tests...
+      <div className="bg-white/[0.02] border border-white/8 rounded-2xl overflow-hidden p-5 space-y-4 animate-pulse">
+        <div className="flex items-center justify-between pb-4 border-b border-white/5">
+          <Skeleton className="h-6 w-48 rounded-md" />
+          <Skeleton className="h-4 w-12 rounded-full" />
+        </div>
+        <div className="space-y-4">
+          <Skeleton.TableRow cols={3} />
+          <Skeleton.TableRow cols={3} />
+          <Skeleton.TableRow cols={3} />
+          <Skeleton.TableRow cols={3} />
+        </div>
       </div>
     );
   }

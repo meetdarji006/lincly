@@ -1,7 +1,9 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useBatchesQuery, useCreateBatchMutation } from "@/hooks/useBatches";
-import { BookOpen, Users, UserCog, ChevronRight, Loader2 } from "lucide-react";
+import ScheduleSelect from "@/components/ui/ScheduleSelect";
+import { BookOpen, Users, UserCog, ChevronRight } from "lucide-react";
+import { PageHeader, Modal, Skeleton } from "@lincly/ui-kit";
 
 export default function BatchesList() {
   const navigate = useNavigate();
@@ -24,27 +26,29 @@ export default function BatchesList() {
   };
 
   return (
-    <div>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-xl sm:text-2xl font-semibold text-white tracking-tight">Batches</h1>
-        <button
-          onClick={() => setIsCreateModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-white/90 text-black rounded-lg text-sm font-medium transition-colors"
-        >
-          <BookOpen size={15} />
-          <span className="hidden sm:inline">Create Batch</span>
-          <span className="sm:hidden">Create</span>
-        </button>
-      </div>
+    <div className="animate-fade-in">
+      <PageHeader
+        title="Batches"
+        description="Organize and monitor students, standard syllabus, and teachers in group study divisions."
+        actions={
+          <button
+            onClick={() => setIsCreateModalOpen(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-white/90 text-black rounded-lg text-sm font-bold transition-all cursor-pointer active:scale-[0.98]"
+          >
+            <BookOpen size={14} />
+            <span className="hidden sm:inline">Create Batch</span>
+            <span className="sm:hidden">Create</span>
+          </button>
+        }
+      />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {isLoading ? (
-          <div className="col-span-full flex flex-col items-center justify-center py-32 w-full gap-3 text-white/30 bg-white/[0.02] border border-white/8 rounded-2xl">
-            <Loader2 className="h-10 w-10 animate-spin text-white/60" />
-            <span className="text-sm font-medium text-white/40">Loading batches…</span>
-          </div>
+          Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton.Card key={i} height={160} />
+          ))
         ) : batches.length === 0 ? (
-          <div className="col-span-full p-8 text-center text-white/35 bg-white/[0.02] border border-white/8 rounded-2xl text-sm">
+          <div className="col-span-full py-16 text-center text-white/35 bg-black-2 border border-white/5 rounded-xl text-sm font-medium">
             No batches found. Create one to get started.
           </div>
         ) : (
@@ -52,23 +56,23 @@ export default function BatchesList() {
             <div
               key={batch.id}
               onClick={() => navigate(`/dashboard/batches/${batch.id}`)}
-              className="bg-white/[0.02] border border-white/8 rounded-2xl p-5 hover:bg-white/[0.035] hover:border-white/12 active:bg-white/[0.05] transition-all cursor-pointer group flex flex-col justify-between"
+              className="bg-black-2 border border-white/5 rounded-xl p-5 hover:bg-white/[0.01] hover:border-white/10 active:scale-[0.99] transition-all cursor-pointer group flex flex-col justify-between shadow-sm"
             >
               <div>
                 <div className="flex justify-between items-start mb-3">
                   <div className="min-w-0 flex-1 mr-2">
-                    <h3 className="text-base font-semibold text-white transition-colors truncate">
+                    <h3 className="text-sm font-bold text-white transition-colors truncate group-hover:text-accent-400">
                       {batch.name}
                     </h3>
-                    <span className="inline-block px-2 py-0.5 bg-white/5 text-white/50 text-xs rounded-md mt-1">
-                      Standard: {batch.standard}
+                    <span className="inline-block px-2 py-0.5 bg-white/5 text-white/40 text-[10px] font-bold rounded-md mt-1.5 border border-white/5 uppercase tracking-wider">
+                      Std: {batch.standard}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <span
-                      className={`px-2 py-0.5 text-[10px] uppercase font-semibold tracking-wider rounded-md border ${
+                      className={`px-2 py-0.5 text-[9px] uppercase font-bold tracking-widest rounded border ${
                         batch.status === "active"
-                          ? "bg-white/10 text-white/80 border-white/10"
+                          ? "bg-accent-400/5 text-accent-400 border-accent-400/10"
                           : "bg-white/5 text-white/30 border-white/5"
                       }`}
                     >
@@ -76,23 +80,23 @@ export default function BatchesList() {
                     </span>
                     <ChevronRight
                       size={15}
-                      className="text-white/20 group-hover:text-white/50 transition-colors"
+                      className="text-white/20 group-hover:text-accent-400 group-hover:translate-x-0.5 transition-all duration-200"
                     />
                   </div>
                 </div>
 
-                <div className="text-sm text-white/55 mb-4">
-                  <span className="text-white/30 font-medium">Schedule:</span>{" "}
+                <div className="text-xs text-white/50 mb-4 font-medium">
+                  <span className="text-white/35 font-bold uppercase tracking-wider text-[9px]">Schedule:</span>{" "}
                   {batch.schedule || "Not set"}
                 </div>
               </div>
 
-              <div className="flex items-center gap-4 pt-3 border-t border-white/5 text-xs text-white/30">
-                <span className="flex items-center gap-1">
-                  <Users size={12} /> Students
+              <div className="flex items-center gap-4 pt-3.5 border-t border-white/5 text-[10px] font-bold text-white/30 uppercase tracking-widest">
+                <span className="flex items-center gap-1.5">
+                  <Users size={13} className="text-white/20" /> Students
                 </span>
-                <span className="flex items-center gap-1">
-                  <UserCog size={12} /> Teachers
+                <span className="flex items-center gap-1.5">
+                  <UserCog size={13} className="text-white/20" /> Teachers
                 </span>
               </div>
             </div>
@@ -100,87 +104,89 @@ export default function BatchesList() {
         )}
       </div>
 
-      {isCreateModalOpen && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center z-50 p-4">
-          <div className="bg-[#0a0a0a] border border-white/8 rounded-2xl w-full sm:max-w-md p-6 animate-scale-in">
-            <h2 className="text-lg font-semibold text-white mb-4">Create New Batch</h2>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-white/50 mb-1">Batch Name</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Morning 10th Math"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3 py-2 bg-white/[0.02] border border-white/8 rounded-lg text-white outline-none focus:border-white/20 text-sm placeholder:text-white/20"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-white/50 mb-1">Standard / Level</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. 10th"
-                  value={formData.standard}
-                  onChange={(e) => setFormData({ ...formData, standard: e.target.value })}
-                  className="w-full px-3 py-2 bg-white/[0.02] border border-white/8 rounded-lg text-white outline-none focus:border-white/20 text-sm placeholder:text-white/20"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-white/50 mb-1">Schedule</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Mon-Fri 8:00 AM"
-                  value={formData.schedule}
-                  onChange={(e) => setFormData({ ...formData, schedule: e.target.value })}
-                  className="w-full px-3 py-2 bg-white/[0.02] border border-white/8 rounded-lg text-white outline-none focus:border-white/20 text-sm placeholder:text-white/20"
-                />
-              </div>
-              <div className="flex gap-4">
-                <div className="flex-1">
-                  <label className="block text-sm font-medium text-white/50 mb-1">Fee Type</label>
-                  <select
-                    value={formData.feeType}
-                    onChange={(e) => setFormData({ ...formData, feeType: e.target.value })}
-                    className="w-full px-3 py-2 bg-white/[0.02] border border-white/8 rounded-lg text-white outline-none focus:border-white/20 text-sm select-dark"
-                  >
-                    <option value="monthly" className="bg-[#0a0a0a]">Monthly</option>
-                    <option value="yearly" className="bg-[#0a0a0a]">Yearly</option>
-                  </select>
-                </div>
-                <div className="flex-1">
-                  <label className="block text-sm font-medium text-white/50 mb-1">Base Fee</label>
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="e.g. 500"
-                    value={formData.baseFee}
-                    onChange={(e) => setFormData({ ...formData, baseFee: e.target.value })}
-                    className="w-full px-3 py-2 bg-white/[0.02] border border-white/8 rounded-lg text-white outline-none focus:border-white/20 text-sm placeholder:text-white/20"
-                  />
-                </div>
-              </div>
-              <div className="flex gap-3 mt-6">
-                <button
-                  type="button"
-                  onClick={() => setIsCreateModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-lg border border-white/8 text-white/50 hover:text-white hover:bg-white/5 transition-colors text-sm"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isPending}
-                  className="flex-1 py-2.5 rounded-lg bg-white text-black font-medium hover:bg-white/90 transition-colors disabled:opacity-50 text-sm"
-                >
-                  {isPending ? "Creating..." : "Create Batch"}
-                </button>
-              </div>
-            </form>
+      <Modal open={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} title="Create New Batch" size="sm">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-white/40 uppercase tracking-wider mb-1.5 pl-1">
+              Batch Name
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Morning 10th Math"
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              className="w-full h-10 px-3 bg-white/[0.02] border border-white/5 rounded-lg text-white outline-none focus:border-accent-400 focus:bg-white/[0.04] transition-all text-sm placeholder:text-white/20"
+            />
           </div>
-        </div>
-      )}
+          <div>
+            <label className="block text-xs font-bold text-white/40 uppercase tracking-wider mb-1.5 pl-1">
+              Standard / Level
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. 10th"
+              value={formData.standard}
+              onChange={(e) => setFormData({ ...formData, standard: e.target.value })}
+              className="w-full h-10 px-3 bg-white/[0.02] border border-white/5 rounded-lg text-white outline-none focus:border-accent-400 focus:bg-white/[0.04] transition-all text-sm placeholder:text-white/20"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-white/40 uppercase tracking-wider mb-1.5 pl-1">
+              Schedule
+            </label>
+            <ScheduleSelect 
+              value={formData.schedule} 
+              onChange={(val) => setFormData({ ...formData, schedule: val })} 
+            />
+          </div>
+          <div className="flex gap-4">
+            <div className="flex-1">
+              <label className="block text-xs font-bold text-white/40 uppercase tracking-wider mb-1.5 pl-1">
+                Fee Type
+              </label>
+              <select
+                value={formData.feeType}
+                onChange={(e) => setFormData({ ...formData, feeType: e.target.value })}
+                className="w-full h-10 px-3 bg-white/[0.02] border border-white/5 rounded-lg text-white/80 outline-none focus:border-accent-400 focus:bg-white/[0.04] transition-all text-sm cursor-pointer select-dark [&>option]:bg-black-2 [&>option]:text-white"
+              >
+                <option value="monthly">Monthly</option>
+                <option value="yearly">Yearly</option>
+              </select>
+            </div>
+            <div className="flex-1">
+              <label className="block text-xs font-bold text-white/40 uppercase tracking-wider mb-1.5 pl-1">
+                Base Fee (₹)
+              </label>
+              <input
+                type="number"
+                min="0"
+                placeholder="e.g. 500"
+                value={formData.baseFee}
+                onChange={(e) => setFormData({ ...formData, baseFee: e.target.value })}
+                className="w-full h-10 px-3 bg-white/[0.02] border border-white/5 rounded-lg text-white outline-none focus:border-accent-400 focus:bg-white/[0.04] transition-all text-sm placeholder:text-white/20"
+              />
+            </div>
+          </div>
+          <div className="flex gap-3 mt-6 pt-2 border-t border-white/5">
+            <button
+              type="button"
+              onClick={() => setIsCreateModalOpen(false)}
+              className="flex-1 h-10 rounded-lg border border-white/5 text-white/50 hover:text-white hover:bg-white/5 transition-all text-xs font-semibold cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isPending}
+              className="flex-1 h-10 rounded-lg bg-white text-black font-semibold hover:bg-white/90 active:scale-[0.98] transition-all disabled:opacity-50 text-xs cursor-pointer"
+            >
+              {isPending ? "Creating..." : "Create Batch"}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

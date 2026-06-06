@@ -7,7 +7,7 @@ import { requireBatchAccess } from "../../middleware/batch-auth.js";
 import {
   getStudentOverview, getStudentLedger, getStudentTestPerformance, getStudentLeaderboard,
   getStudentPerformance,
-  getBatchOverview, getBatchAttendance, getBatchPerformance, getBatchAssignments, getBatchTeachers,
+  getBatchOverview, getBatchAttendance, getBatchPerformance, getBatchAssignments, getBatchTeachers, getBatchLeaderboard,
   getTeacherOverview, getTeacherBatches,
   getOwnerOverview, getOwnerBatches, getOwnerDashboard,
 } from "./dashboard.controller.js";
@@ -43,3 +43,4 @@ dashboardRouter.get("/batch/:batchId/attendance",  generalPlanGuard, requireBatc
 dashboardRouter.get("/batch/:batchId/performance", generalPlanGuard, requireBatchAccess, getBatchPerformance);
 dashboardRouter.get("/batch/:batchId/assignments", generalPlanGuard, requireBatchAccess, getBatchAssignments);
 dashboardRouter.get("/batch/:batchId/teachers",    generalPlanGuard, requireBatchAccess, getBatchTeachers);
+dashboardRouter.get("/batch/:batchId/leaderboard", generalPlanGuard, requireBatchAccess, getBatchLeaderboard);

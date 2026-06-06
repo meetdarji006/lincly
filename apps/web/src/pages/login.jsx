@@ -1,15 +1,15 @@
 import { useState, useEffect } from "react";
 import {
   GraduationCap,
-  BookOpen,
   Mail,
   Lock,
   Eye,
   EyeOff,
   ArrowRight,
-  Users,
+  AlertCircle,
   CheckCircle2,
-  Loader2
+  Loader2,
+  ExternalLink
 } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { LinclyLogo, AuthSideBanner } from "@lincly/ui-kit";
@@ -100,20 +100,23 @@ export default function LoginPage() {
 
             <form className="space-y-5" onSubmit={handleLogin} id="login-form">
               {successMsg && (
-                <div className="p-3 bg-white/5 border border-white/10 rounded-lg">
-                  <p className="text-white/80 text-sm font-medium">{successMsg}</p>
+                <div className="flex items-start gap-2.5 p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
+                  <CheckCircle2 size={15} className="text-emerald-400 mt-0.5 shrink-0" />
+                  <p className="text-emerald-400 text-sm font-medium">{successMsg}</p>
                 </div>
               )}
 
               {forbiddenMsg && (
-                <div className="p-3 bg-white/5 border border-white/10 rounded-lg">
-                  <p className="text-white/50 text-sm font-medium">{forbiddenMsg}</p>
+                <div className="flex items-start gap-2.5 p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
+                  <AlertCircle size={15} className="text-red-400 mt-0.5 shrink-0" />
+                  <p className="text-red-400 text-sm font-medium">{forbiddenMsg}</p>
                 </div>
               )}
 
               {errorMessage && (
-                <div className="p-3 bg-white/5 border border-white/10 rounded-lg">
-                  <p className="text-white/50 text-sm font-medium">{errorMessage}</p>
+                <div className="flex items-start gap-2.5 p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
+                  <AlertCircle size={15} className="text-red-400 mt-0.5 shrink-0" />
+                  <p className="text-red-400 text-sm font-medium">{errorMessage}</p>
                 </div>
               )}
               
@@ -189,15 +192,24 @@ export default function LoginPage() {
                   </>
                 )}
               </button>
+
+              {/* 2-step hint */}
+              <p className="text-center text-[12px] text-white/25 mt-1">
+                A verification code will be sent to your email after sign in.
+              </p>
             </form>
 
             {/* Footer Links */}
             <div className="mt-6">
               <a
-                href="https://app.lincly.me/login"
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-lg font-medium text-sm border border-white/10 bg-white/[0.02] text-white/70 hover:text-white hover:bg-white/5 transition-all duration-300 active:scale-[0.98]"
+                href={import.meta.env.VITE_PORTAL_URL || "https://app.lincly.me/login"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-lg font-medium text-sm border border-white/10 bg-white/[0.02] text-white/60 hover:text-white hover:bg-white/5 transition-all duration-300 active:scale-[0.98]"
               >
-                Login as Student / Teacher
+                <GraduationCap size={15} />
+                Student / Teacher Portal
+                <ExternalLink size={12} className="opacity-50" />
               </a>
             </div>
             

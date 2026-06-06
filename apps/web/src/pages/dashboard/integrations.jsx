@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "@/stores/auth-store";
+import { PageHeader } from "@lincly/ui-kit";
 import {
   getWhatsappSettingsAPI,
   connectWhatsappAPI,
@@ -21,22 +22,22 @@ function isPlanAtLeast(currentPlan, required) {
 // ─── Frosted Glass Lock Overlay ───────────────────────────────────────────────
 function PremiumLock({ title, description }) {
   return (
-    <div className="relative rounded-2xl border border-white/5 overflow-hidden bg-[var(--color-surface-elevated)] flex flex-col items-center justify-center text-center p-10 sm:p-12 min-h-[300px]">
+    <div className="relative rounded-xl border border-white/5 overflow-hidden bg-black-2 flex flex-col items-center justify-center text-center p-10 sm:p-12 min-h-[300px] animate-fade-in">
       <div className="relative z-10 flex flex-col items-center">
         <div className="mb-5">
-          <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shadow-lg backdrop-blur-md">
-            <Lock size={24} className="text-white/80" />
+          <div className="w-14 h-14 rounded-xl bg-white/5 border border-white/5 flex items-center justify-center shadow-lg backdrop-blur-md">
+            <Lock size={22} className="text-white/80" />
           </div>
         </div>
-        <h3 className="text-lg font-semibold text-white mb-2 tracking-tight">{title}</h3>
-        <p className="text-sm text-white/50 leading-relaxed max-w-sm mb-6">{description}</p>
+        <h3 className="text-base font-semibold text-white mb-2 tracking-tight">{title}</h3>
+        <p className="text-xs text-white/40 leading-relaxed max-w-xs mb-6 font-medium">{description}</p>
         <Link
           to="/pricing"
           id="integrations-upgrade-cta"
-          className="group inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-black font-semibold text-sm transition-all hover:bg-white/90 active:scale-95 shadow-[0_0_20px_rgba(255,255,255,0.1)]"
+          className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-black font-semibold text-xs transition-all hover:bg-white/90 active:scale-[0.98] shadow"
         >
           <span>Upgrade to Pro to Unlock</span>
-          <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </Link>
       </div>
     </div>
@@ -255,7 +256,7 @@ function WhatsAppSection({ canAccess, metaAppId, configId }) {
   }
 
   return (
-    <div className="rounded-2xl border border-white/10 overflow-hidden bg-white/[0.02] transition-colors hover:border-white/20">
+    <div className="rounded-xl border border-white/5 overflow-hidden bg-black-2 transition-all hover:border-white/10">
       {/* Header */}
       <div className="px-6 py-5 border-b border-white/5 flex items-start justify-between gap-4 bg-white/[0.01]">
         <div className="flex items-center gap-4">
@@ -559,7 +560,7 @@ function BrandingSection({ canAccess }) {
   };
 
   return (
-    <div className="rounded-2xl border border-white/10 overflow-hidden bg-white/[0.02] transition-colors hover:border-white/20">
+    <div className="rounded-xl border border-white/5 overflow-hidden bg-black-2 transition-all hover:border-white/10">
       {/* Header */}
       <div className="px-6 py-5 border-b border-white/5 flex items-center gap-4 bg-white/[0.01]">
         <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
@@ -797,40 +798,33 @@ export default function IntegrationsPage() {
   const configId  = import.meta.env.VITE_WHATSAPP_CONFIG_ID || "";
 
   return (
-    <div className="max-w-4xl space-y-10 pb-12">
-      {/* Page header */}
-      <div>
-        <h1 className="text-3xl font-bold text-white mb-2 tracking-tight">Integrations & Branding</h1>
-        <p className="text-sm text-white/50 max-w-2xl leading-relaxed">
-          Supercharge your coaching center by connecting powerful third-party services and personalizing your student-facing identity.
-          {!canAccess && (
-            <span className="block mt-2 text-white/70 font-medium">
-              ★ Premium integrations are available on Pro and Max plans.
-            </span>
-          )}
-        </p>
-      </div>
+    <div className="max-w-4xl space-y-10 pb-12 animate-fade-in">
+      <PageHeader
+        title="Integrations & Branding"
+        description="Supercharge your coaching center by connecting powerful third-party services and personalizing your student-facing identity."
+      />
 
       {/* Plan notice for non-Pro */}
       {!canAccess && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-2xl bg-[var(--color-surface-elevated)] border border-white/10">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-xl bg-black-2 border border-white/5">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center shrink-0 border border-white/10">
-              <Lock size={20} className="text-white/70" />
+            <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center shrink-0 border border-white/5">
+              <Lock size={18} className="text-white/70" />
             </div>
-            <div className="pt-0.5">
-              <h3 className="text-base font-semibold text-white mb-1">Upgrade to Unlock Features</h3>
-              <p className="text-sm text-white/50 leading-relaxed max-w-md">
-                You are currently on the <span className="text-white/80 font-semibold capitalize">{planName}</span> plan.
+            <div>
+              <h3 className="text-sm font-semibold text-white mb-0.5">Upgrade to Unlock Features</h3>
+              <p className="text-xs text-white/40 leading-relaxed max-w-md font-medium">
+                You are currently on the <span className="text-white/60 font-semibold capitalize">{planName}</span> plan.
                 Upgrade to Pro or Max to unlock custom WhatsApp notifications and institute logo branding.
               </p>
             </div>
           </div>
           <Link
             to="/pricing"
-            className="shrink-0 flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white text-black font-semibold text-sm transition-all hover:bg-white/90 hover:scale-105 active:scale-95 shadow-[0_4px_15px_rgba(255,255,255,0.1)]"
+            className="shrink-0 flex items-center justify-center gap-1.5 px-5 py-2 rounded-lg bg-white text-black font-bold text-xs transition-all hover:bg-white/90 hover:scale-105 active:scale-[0.98] shadow-sm"
           >
-            View Plans <ArrowUpRight size={16} />
+            <span>View Plans</span>
+            <ArrowUpRight size={14} />
           </Link>
         </div>
       )}

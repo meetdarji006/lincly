@@ -153,3 +153,17 @@ export const useBatchTeachersQuery = (batchId, options = {}) => {
     ...options,
   });
 };
+
+export const useBatchLeaderboardQuery = (batchId, options = {}) => {
+  return useQuery({
+    queryKey: ["dashboard", "batch", batchId, "leaderboard"],
+    queryFn: async () => {
+      if (!batchId) return null;
+      const response = await apiClient.get(`/dashboard/batch/${batchId}/leaderboard`);
+      return response?.data ?? [];
+    },
+    enabled: !!batchId,
+    staleTime: 1000 * 60 * 5,
+    ...options,
+  });
+};

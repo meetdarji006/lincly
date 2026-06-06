@@ -7,6 +7,7 @@ import {
 } from "@/hooks/useBatches";
 import { useAuthStore } from "@/stores/auth-store";
 import { ROLES } from "@lincly/shared/constants";
+import { Skeleton } from "@lincly/ui-kit";
 import {
   ArrowLeft,
   Users,
@@ -21,6 +22,8 @@ import {
   Library,
   Loader2
 } from "lucide-react";
+
+import CustomSelect from "@/components/ui/CustomSelect";
 
 import { StudentsTab } from "@/components/batch-detail/students-tab";
 import { TeachersTab } from "@/components/batch-detail/teachers-tab";
@@ -65,6 +68,12 @@ export default function BatchDetail() {
   const location = useLocation();
   const { data: batch, isLoading } = useBatchDetailQuery(batchId);
   const user = useAuthStore((s) => s.user);
+
+  const activeTab = useMemo(() => {
+    const parts = location.pathname.split("/");
+    const lastPart = parts[parts.length - 1];
+    return TABS.some(t => t.id === lastPart) ? lastPart : "students";
+  }, [location.pathname]);
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const [assignType, setAssignType] = useState("students");
   const [studentToEdit, setStudentToEdit] = useState(null);
@@ -122,9 +131,27 @@ export default function BatchDetail() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-32 w-full gap-3 text-white/30">
-        <Loader2 className="h-10 w-10 animate-spin text-white/60" />
-        <span className="text-sm font-medium text-white/40">Loading batch details...</span>
+      <div className="max-w-6xl mx-auto space-y-6 animate-fade-in pb-12">
+        {/* Header Skeleton */}
+        <div className="mb-6 sm:mb-8 pb-4 border-b border-white/5 space-y-3">
+          <div className="h-4 w-24 bg-white/5 rounded animate-pulse" />
+          <div className="flex justify-between items-start">
+            <Skeleton.Heading width="30%" />
+            <Skeleton.Text width="80px" />
+          </div>
+          <div className="flex gap-4">
+            <Skeleton.Text width="100px" />
+            <Skeleton.Text width="120px" />
+          </div>
+        </div>
+        {/* Tabs Skeleton */}
+        <div className="bg-white/5 border border-white/5 rounded-lg p-1 mb-8 flex gap-1 overflow-x-auto">
+          {Array.from({ length: 7 }).map((_, i) => (
+            <div key={i} className="w-24 h-8 bg-white/5 rounded-md animate-pulse shrink-0" />
+          ))}
+        </div>
+        {/* Body Skeleton */}
+        <Skeleton.Card height={200} />
       </div>
     );
   }
@@ -132,8 +159,8 @@ export default function BatchDetail() {
   if (!batch) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-        <p className="text-text-muted text-lg">Batch not found</p>
-        <button onClick={() => navigate("/dashboard/batches")} className="text-accent-400 hover:underline text-sm">
+        <p className="text-white/40 text-lg font-medium">Batch not found</p>
+        <button onClick={() => navigate("/dashboard/batches")} className="text-accent-400 hover:underline text-sm font-semibold">
           ← Back to Batches
         </button>
       </div>
@@ -146,55 +173,79 @@ export default function BatchDetail() {
       <div className="mb-6 sm:mb-8 pb-4 border-b border-white/5">
         <button
           onClick={() => navigate("/dashboard/batches")}
-          className="flex items-center gap-2 text-sm text-white/40 hover:text-white transition-colors mb-4"
+          className="flex items-center gap-2 text-xs font-semibold text-white/40 hover:text-white transition-colors mb-4 cursor-pointer w-fit"
         >
-          <ArrowLeft size={16} />
+          <ArrowLeft size={14} />
           Back to Batches
         </button>
 
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-              <h1 className="text-xl sm:text-3xl font-bold text-white tracking-tight">{batch.name}</h1>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-0">
+          <div className="flex items-center justify-between w-full sm:w-auto">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight truncate">{batch.name}</h1>
               <span
-                className={`px-3 py-0.5 sm:py-1 text-[11px] sm:text-xs font-semibold rounded-full uppercase tracking-wider ${
+                className={`px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider border shrink-0 ${
                   batch.status === "active"
-                    ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.05)]"
+                    ? "bg-accent-400/5 text-accent-400 border-accent-400/10 shadow-[0_0_15px_rgba(62,207,142,0.05)]"
                     : "bg-white/5 text-white/45 border border-white/5"
                 }`}
               >
                 {batch.status}
               </span>
             </div>
+            
+            {/* Mobile Edit Button */}
             {(user?.role === ROLES.OWNER || user?.role === ROLES.SUPER_ADMIN) && (
               <button
                 onClick={() => setIsEditBatchModalOpen(true)}
-                className="px-3.5 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-white rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-soft"
+                className="sm:hidden flex items-center justify-center px-3 py-1.5 bg-white hover:bg-white/90 text-black rounded-lg text-xs font-bold transition-all cursor-pointer shadow-sm shrink-0 ml-3"
               >
-                Edit Batch
+                Edit
               </button>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs sm:text-sm text-white/50">
-            <span className="flex items-center gap-1.5">
-              <BookOpen size={14} className="text-accent-400" />
-              Standard: <strong className="text-white/80">{batch.standard}</strong>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Calendar size={14} className="text-accent-400" />
-              Schedule: <strong className="text-white/80">{batch.schedule || "No schedule"}</strong>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Clock size={14} className="text-accent-400" />
-              Created: <strong className="text-white/80">{new Date(batch.createdAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}</strong>
-            </span>
-          </div>
+
+          {/* Desktop Edit Button */}
+          {(user?.role === ROLES.OWNER || user?.role === ROLES.SUPER_ADMIN) && (
+            <button
+              onClick={() => setIsEditBatchModalOpen(true)}
+              className="hidden sm:block px-4 py-1.5 bg-white hover:bg-white/90 text-black rounded-lg text-sm font-bold transition-all cursor-pointer shadow-sm shrink-0"
+            >
+              Edit Batch
+            </button>
+          )}
+        </div>
+
+        {/* Batch Details */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-6 mt-5 sm:mt-4 text-xs text-white/50 font-medium bg-white/[0.01] sm:bg-transparent p-3 sm:p-0 rounded-xl sm:rounded-none border border-white/5 sm:border-none">
+          <span className="flex items-center gap-2">
+            <BookOpen size={14} className="text-accent-400 shrink-0" />
+            Standard: <strong className="text-white/80">{batch.standard}</strong>
+          </span>
+          <span className="flex items-center gap-2">
+            <Calendar size={14} className="text-accent-400 shrink-0" />
+            Schedule: <strong className="text-white/80">{batch.schedule || "No schedule"}</strong>
+          </span>
+          <span className="flex items-center gap-2">
+            <Clock size={14} className="text-accent-400 shrink-0" />
+            Created: <strong className="text-white/80">{new Date(batch.createdAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}</strong>
+          </span>
         </div>
       </div>
 
-      {/* ── Center Capsule Tabs Navigation ── */}
+      {/* ── Tabs Navigation ── */}
+      {/* Mobile view select dropdown */}
+      <div className="block sm:hidden mb-6">
+        <CustomSelect
+          value={activeTab}
+          options={TABS.map((tab) => ({ value: tab.id, label: tab.label }))}
+          onChange={(e) => navigate(`/dashboard/batches/${batchId}/${e.target.value}`, { replace: true })}
+        />
+      </div>
+
+      {/* Desktop view capsule tabs */}
       <div
-        className="bg-white/[0.02] border border-white/5 rounded-xl p-1 mb-8 flex gap-1 overflow-x-auto select-none"
+        className="hidden sm:flex bg-white/5 border border-white/5 rounded-lg p-1 mb-8 gap-1 overflow-x-auto select-none"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none", WebkitOverflowScrolling: "touch" }}
       >
         {TABS.map((tab) => {
@@ -205,17 +256,17 @@ export default function BatchDetail() {
               to={`/dashboard/batches/${batchId}/${tab.id}`}
               replace
               className={({ isActive }) =>
-                `flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border rounded-lg transition-all duration-200 shrink-0 cursor-pointer ${
+                `flex items-center gap-2 px-4 py-1.5 text-xs font-semibold whitespace-nowrap rounded-md transition-all shrink-0 cursor-pointer ${
                   isActive
-                    ? "bg-white/10 border-white/20 text-white shadow-lg shadow-white/5"
-                    : "bg-transparent border-transparent text-white/40 hover:text-white/70 hover:bg-white/[0.01]"
+                    ? "bg-white text-black shadow-sm"
+                    : "text-white/40 hover:text-white"
                 }`
               }
             >
               {({ isActive }) => (
                 <>
-                  <Icon size={14} className={isActive ? "text-accent-400" : "text-white/40"} />
-                  {tab.label}
+                  <Icon size={13} className={isActive ? "text-black" : "text-white/40"} />
+                  <span>{tab.label}</span>
                 </>
               )}
             </NavLink>

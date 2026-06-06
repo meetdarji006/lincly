@@ -21,6 +21,7 @@ export const dashboardService = {
   getBatchPerformance: batchDashboardService.getBatchPerformance.bind(batchDashboardService),
   getBatchAssignments: batchDashboardService.getBatchAssignments.bind(batchDashboardService),
   getBatchTeachers: batchDashboardService.getBatchTeachers.bind(batchDashboardService),
+  getBatchLeaderboard: batchDashboardService.getBatchLeaderboard.bind(batchDashboardService),
 
   // ── Teacher Dashboard Endpoints ──
   getTeacherOverview: teacherDashboardService.getTeacherOverview.bind(teacherDashboardService),

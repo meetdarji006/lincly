@@ -34,43 +34,59 @@ export function TestsTab({ batchId, managedSubjectNames, onAssign, onManageMarks
 
   return (
     <div className="bg-white/[0.02] border border-white/8 rounded-2xl overflow-hidden shadow-lg backdrop-blur min-w-0 max-w-full">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-5 py-4 border-b border-white/5 bg-white/[0.01]">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 min-w-0">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+      {/* ── Top Header ── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between px-5 py-4 border-b border-white/5 gap-4 sm:gap-0 bg-white/[0.01]">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 sm:gap-3">
             <TrendingUp size={18} className="text-accent-400 shrink-0" />
             <h2 className="text-base sm:text-lg font-bold text-white tracking-tight truncate">Tests & Performance</h2>
-            <span className="px-2.5 py-0.5 bg-white/5 border border-white/5 text-white/50 text-xs rounded-full font-semibold shrink-0 tabular-nums">
+            <span className="hidden sm:inline-flex px-2.5 py-0.5 bg-white/5 border border-white/5 text-white/50 text-xs rounded-full font-semibold tabular-nums">
               {displayTests.length}
               {myTestsOnly && tests.length !== displayTests.length ? (
                 <span className="text-white/30 font-normal">/{tests.length}</span>
               ) : null}
             </span>
           </div>
-          <label className="inline-flex items-center gap-2 cursor-pointer select-none shrink-0 bg-white/5 border border-white/5 px-2.5 py-1 rounded-lg">
-            <input
-              type="checkbox"
-              checked={myTestsOnly}
-              onChange={(e) => setMyTestsOnly(e.target.checked)}
-              className="rounded border-white/10 bg-white/5 text-accent-500 focus:ring-accent-400/20"
-            />
-            <span className="text-xs font-semibold text-white/60 whitespace-nowrap">My tests only</span>
-          </label>
+          {/* Mobile Create Button */}
+          <button
+            type="button"
+            onClick={onAssign}
+            disabled={!canCreateTests}
+            className="sm:hidden flex items-center gap-1.5 px-3 py-1.5 bg-accent-500 hover:bg-accent-600 disabled:bg-white/5 disabled:text-white/20 text-white text-xs font-semibold rounded-lg transition-all shadow-soft"
+          >
+            <Plus size={14} />
+            Create
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={onAssign}
-          disabled={!canCreateTests}
-          title={
-            canCreateTests
-              ? undefined
-              : "You can only create tests for subjects you are assigned to teach in this batch"
-          }
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold text-accent-400 hover:text-white bg-accent-400/10 hover:bg-accent-500 border border-accent-400/20 hover:border-accent-400 rounded-lg transition-all duration-200 cursor-pointer shadow-soft shrink-0 disabled:opacity-30 disabled:pointer-events-none self-start sm:self-auto"
-        >
-          <Plus size={14} />
-          <span className="hidden sm:inline">Create Test</span>
-          <span className="sm:hidden">Create</span>
-        </button>
+
+        <div className="flex items-center justify-between sm:justify-end gap-3">
+          <button
+            type="button"
+            onClick={() => setMyTestsOnly((v) => !v)}
+            className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg border transition-all cursor-pointer shadow-soft whitespace-nowrap shrink-0 flex-1 sm:flex-none ${
+              myTestsOnly
+                ? "bg-amber-500/10 text-amber-400 border-amber-500/20"
+                : "bg-white/5 text-white/40 border-white/5 hover:bg-white/10 hover:text-white/60"
+            }`}
+          >
+            {myTestsOnly ? "All Tests" : "My tests only"}
+          </button>
+          {/* Desktop Create Button */}
+          <button
+            type="button"
+            onClick={onAssign}
+            disabled={!canCreateTests}
+            title={
+              canCreateTests
+                ? undefined
+                : "You can only create tests for subjects you are assigned to teach in this batch"
+            }
+            className="hidden sm:flex items-center gap-1.5 px-4.5 py-1.5 bg-accent-500 hover:bg-accent-600 disabled:bg-white/5 disabled:text-white/20 text-white text-sm font-semibold rounded-lg shadow-soft transition-all cursor-pointer"
+          >
+            <Plus size={16} />
+            Create Test
+          </button>
+        </div>
       </div>
 
       {!canCreateTests && (

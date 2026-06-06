@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
-import { forgotPasswordAPI, loginAPI, logoutAPI, registerAPI, resetPasswordAPI, verifyEmailAPI, verifyLoginOtpAPI, verifyForgotPasswordOtpAPI, resendOtpAPI } from "@/api/auth";
+import { forgotPasswordAPI, loginAPI, logoutAPI, registerAPI, resetPasswordAPI, verifyEmailAPI, verifyLoginOtpAPI, verifyForgotPasswordOtpAPI, resendOtpAPI, changePasswordAPI } from "@/api/auth";
 import { useAuthStore } from "@/stores/auth-store";
+import { toast } from "@/stores/toast-store";
 
 /** Raw login — OTP required next, caller handles navigation */
 export const useLoginMutation = () => {
@@ -59,5 +60,17 @@ export const useVerifyForgotPasswordOtpMutation = () => {
 export const useResetPasswordMutation = () => {
   return useMutation({
     mutationFn: resetPasswordAPI,
+  });
+};
+
+export const useChangePasswordMutation = () => {
+  return useMutation({
+    mutationFn: changePasswordAPI,
+    onSuccess: (res) => {
+      toast.success(res?.message || "Password changed successfully");
+    },
+    onError: (err) => {
+      toast.error(err.response?.data?.error?.message || "Failed to change password");
+    }
   });
 };

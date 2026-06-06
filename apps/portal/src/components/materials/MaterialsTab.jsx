@@ -6,6 +6,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useMaterialsQuery, useDeleteMaterialMutation } from "@/hooks/useMaterials";
 import { UploadMaterialModal } from "@/components/materials/UploadMaterialModal";
 import CustomSelect from "@/components/ui/CustomSelect";
+import { Skeleton } from "@lincly/ui-kit";
 
 function localDateISOPlusDays(offsetDays) {
   const d = new Date();
@@ -188,7 +189,12 @@ export function MaterialsTab({ batch }) {
       )}
 
       {isLoading ? (
-        <div className="px-4 py-12 text-center text-sm text-white/35 font-light">Loading materials…</div>
+        <div className="p-5 space-y-4 animate-pulse">
+          <Skeleton.TableRow cols={4} />
+          <Skeleton.TableRow cols={4} />
+          <Skeleton.TableRow cols={4} />
+          <Skeleton.TableRow cols={4} />
+        </div>
       ) : scopedMaterials.length === 0 ? (
         <div className="px-4 py-12 text-center text-sm text-white/35 font-light flex flex-col items-center gap-3">
           <p>

@@ -13,10 +13,10 @@ const pool = new Pool({
 
   // Pool sizing: keep per-instance connections conservative so multiple
   // Node processes can coexist within Neon's connection limit.
-  max: 10,              // Maximum connections in pool
-  min: 2,               // Minimum idle connections to maintain
+  max: 5,              // Maximum connections in pool
+  min: 0,               // Minimum idle connections to maintain
   idleTimeoutMillis: 30_000,      // Close idle connections after 30s
-  connectionTimeoutMillis: 5_000, // Fail fast if pool is exhausted
+  connectionTimeoutMillis: 15_000, // Neon cold starts can take >5s, increased to 15s
 
   allowExitOnIdle: false, // Keep pool alive in long-running services
 
@@ -54,7 +54,7 @@ const readPool = env.DATABASE_READ_URL
       max: 10,
       min: 1,
       idleTimeoutMillis: 30_000,
-      connectionTimeoutMillis: 5_000,
+      connectionTimeoutMillis: 15_000,
       statement_timeout: 10_000,
       keepAlive: true,
     })

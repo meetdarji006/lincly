@@ -1,13 +1,13 @@
 import { useEffect, useState, useMemo } from "react";
 import { Navigate } from "react-router-dom";
-import { ChevronDown, FileText, Calendar as CalendarIcon, CheckCircle2, AlertCircle, Loader2, BookOpen } from "lucide-react";
+import { FileText, Calendar as CalendarIcon, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { ROLES } from "@lincly/shared/constants";
 import { useStudentOverviewQuery } from "@/hooks/useDashboard";
 import { usePaginatedAssignmentsQuery } from "@/hooks/useAssignments";
 import { useBatchDetailQuery } from "@/hooks/useBatches";
 import { format } from "date-fns";
-import CustomSelect from "@/components/ui/CustomSelect";
+import { PageHeader, FilterBar, Skeleton, EmptyState } from "@lincly/ui-kit";
 
 export default function StudentAssignmentsPage() {
   const user = useAuthStore((s) => s.user);
@@ -27,7 +27,7 @@ export default function StudentAssignmentsPage() {
   }, [batches, selectedBatchId]);
 
   // Load batch details to retrieve subjects list
-  const { data: batchDetails, isLoading: loadingBatchDetails } = useBatchDetailQuery(selectedBatchId);
+  const { data: batchDetails } = useBatchDetailQuery(selectedBatchId);
 
   // Query paginated assignments
   const { 
@@ -64,65 +64,70 @@ export default function StudentAssignmentsPage() {
     (selectedBatchId && loadingAssignments);
 
   return (
-    <div className="space-y-8 animate-fade-in-up pb-24">
+    <div className="space-y-8 animate-fade-in pb-24">
       {/* ── Header ── */}
-      <div className="pb-4 border-b border-white/5">
-        <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Assignments</h1>
-        <p className="hidden sm:block text-white/40 text-sm mt-2 max-w-2xl leading-relaxed">
-          View your daily batch assignments, tasks, and see whether they are marked as completed by your teacher.
-        </p>
-      </div>
+      <PageHeader
+        title="Assignments"
+        description="View your batch assignments and track which ones are marked complete."
+      />
 
-      {/* ── Selectors/Filters Bar ── */}
-      {batches.length > 1 && (
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4 bg-white/[0.02] border border-white/8 p-4 sm:p-5 rounded-2xl shadow-sm mb-6">
-          <div className="flex items-center gap-2.5 text-white/60 shrink-0">
-            <div className="p-1.5 rounded-lg bg-white/5 border border-white/8 text-white/60">
-              <BookOpen className="w-4 h-4" />
-            </div>
-            <label className="text-sm font-semibold tracking-wide">
-              Select Batch
-            </label>
-          </div>
-          <CustomSelect
-            value={selectedBatchId}
-            onChange={setSelectedBatchId}
-            options={batchOptions}
-            disabled={loadingDashboard || batches.length === 0}
-            className="flex-1 w-full max-w-md sm:ml-2 animate-scale-in"
-          />
-        </div>
-      )}
-
-      <div className="bg-white/[0.02] border border-white/8 p-4 sm:p-5 rounded-2xl shadow-sm mb-6 max-w-sm">
-        {/* Subject Filter */}
-        <div className="flex flex-col gap-1.5">
-          <CustomSelect
-            label="Subject Filter"
+      {/* ── Filters Bar (unified) ── */}
+      {batches.length > 0 && (
+        <FilterBar className="bg-black-2 border border-white/5 p-4 sm:p-5 rounded-xl shadow-sm">
+          {/* Batch selector — only show if multiple batches */}
+          {batches.length > 1 && (
+            <FilterBar.Select
+              label="Batch"
+              value={selectedBatchId}
+              onChange={(e) => setSelectedBatchId(e.target.value)}
+              options={batchOptions}
+              disabled={loadingDashboard || batches.length === 0}
+              placeholder={null}
+            />
+          )}
+          {/* Subject filter */}
+          <FilterBar.Select
+            label="Subject"
             value={subjectFilter}
-            onChange={setSubjectFilter}
+            onChange={(e) => setSubjectFilter(e.target.value)}
             options={subjectOptions}
-            className="w-full"
+            placeholder={null}
           />
-        </div>
-      </div>
+        </FilterBar>
+      )}
 
       {/* ── Content Area ── */}
       {isCurrentlyLoading ? (
-        <div className="flex flex-col items-center justify-center py-32 w-full gap-3 text-white/30">
-          <Loader2 className="h-10 w-10 animate-spin text-white/60" />
-          <span className="text-sm font-medium text-white/40">Loading assignments...</span>
+        <div className="grid gap-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div
+              key={i}
+              className="bg-black-2 border border-white/5 rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 animate-pulse"
+            >
+              <div className="space-y-3 flex-1">
+                <div className="flex gap-2 items-center">
+                  <Skeleton className="h-5 w-20 rounded-full" />
+                  <Skeleton className="h-4 w-24 rounded-md" />
+                </div>
+                <Skeleton className="h-5 w-1/3 rounded-md" />
+                <Skeleton className="h-4 w-2/3 rounded-md" />
+              </div>
+              <Skeleton className="h-7 w-20 rounded-lg shrink-0" />
+            </div>
+          ))}
         </div>
       ) : batches.length === 0 ? (
-        <div className="text-center py-12 bg-white/[0.02] border border-white/8 rounded-2xl text-white/35 font-light">
-          <p>You are not currently enrolled in any batches.</p>
-        </div>
+        <EmptyState
+          icon={FileText}
+          title="Not enrolled in any batches"
+          description="You haven't been enrolled in any batches yet to view assignments."
+        />
       ) : assignments.length === 0 ? (
-        <div className="text-center py-16 bg-white/[0.02] border border-white/8 rounded-2xl text-white/35 font-light">
-          <FileText className="w-12 h-12 text-white/30 mx-auto mb-3" />
-          <p className="text-white/60 font-semibold">No assignments found</p>
-          <p className="text-white/30 text-xs mt-1">Try adjusting your filters or selecting "All Subjects".</p>
-        </div>
+        <EmptyState
+          icon={FileText}
+          title="No assignments found"
+          description="Try adjusting your filters or selecting 'All Subjects'."
+        />
       ) : (
         <div className="grid gap-4">
           {assignments.map((assignment) => {
@@ -135,11 +140,11 @@ export default function StudentAssignmentsPage() {
             return (
               <div
                 key={assignment.id}
-                className="bg-white/[0.02] border border-white/8 rounded-2xl p-5 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all hover:bg-white/[0.03]"
+                className="bg-black-2 border border-white/5 rounded-xl p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all hover:border-white/10 hover:bg-white/[0.005] hover:shadow-card-hover duration-300"
               >
                 <div className="space-y-1.5 flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2.5 py-0.5 bg-white/5 text-white/70 border border-white/8 text-xs font-semibold rounded-full">
+                    <span className="px-2.5 py-0.5 bg-white/5 text-white/70 border border-white/5 text-xs font-semibold rounded-full">
                       {assignment.subjectName}
                     </span>
                     <span className="flex items-center gap-1 text-xs text-white/35">
@@ -147,9 +152,9 @@ export default function StudentAssignmentsPage() {
                       Due: {assignment.dueDate ? format(new Date(`${assignment.dueDate}T12:00:00`), "MMM d, yyyy") : "No due date"}
                     </span>
                   </div>
-                  <h3 className="text-base font-bold text-white/80 truncate">{assignment.title}</h3>
+                  <h3 className="text-base font-bold text-white truncate">{assignment.title}</h3>
                   {assignment.description && (
-                    <p className="text-sm text-white/50 line-clamp-3 md:line-clamp-2 leading-relaxed">
+                    <p className="text-sm text-white/40 line-clamp-3 md:line-clamp-2 leading-relaxed">
                       {assignment.description}
                     </p>
                   )}
@@ -157,7 +162,7 @@ export default function StudentAssignmentsPage() {
 
                 <div className="flex items-center self-start md:self-auto shrink-0">
                   {isDone ? (
-                    <div className="flex items-center gap-1.5 px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold rounded-lg">
+                    <div className="flex items-center gap-1.5 px-3 py-1 bg-accent-400/10 text-accent-400 border border-accent-400/20 text-xs font-semibold rounded-lg">
                       <CheckCircle2 className="w-4 h-4" />
                       Done
                     </div>
@@ -171,24 +176,24 @@ export default function StudentAssignmentsPage() {
               </div>
             );
           })}
-          
-          {hasNextPage && (
-            <div className="flex justify-center mt-6">
-              <button
-                onClick={() => fetchNextPage()}
-                disabled={isFetchingNextPage}
-                className="px-6 py-2.5 bg-white/5 border border-white/8 hover:bg-white/10 text-sm font-semibold text-white rounded-xl transition-all disabled:opacity-50 flex items-center gap-2 cursor-pointer"
-              >
-                {isFetchingNextPage ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin text-white/50" /> Loading...
-                  </>
-                ) : (
-                  "Load More"
-                )}
-              </button>
-            </div>
-          )}
+        </div>
+      )}
+
+      {hasNextPage && (
+        <div className="flex justify-center mt-6">
+          <button
+            onClick={() => fetchNextPage()}
+            disabled={isFetchingNextPage}
+            className="px-6 py-2.5 bg-white/5 border border-white/5 hover:bg-white/10 text-sm font-semibold text-white rounded-xl transition-all disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+          >
+            {isFetchingNextPage ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin text-white/50" /> Loading...
+              </>
+            ) : (
+              "Load More"
+            )}
+          </button>
         </div>
       )}
     </div>

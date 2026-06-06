@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
-import { Users, Loader2 } from "lucide-react";
+import { Users, AlertCircle } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { ROLES } from "@lincly/shared/constants";
 import { useBatchesQuery, useBatchDetailQuery } from "@/hooks/useBatches";
 import { AssignmentsTab } from "@/components/assignments/AssignmentsTab";
-import CustomSelect from "@/components/ui/CustomSelect";
+import { PageHeader, FilterBar, Skeleton, EmptyState } from "@lincly/ui-kit";
 
 export default function TeacherAssignmentsPage() {
   const user = useAuthStore((s) => s.user);
@@ -48,13 +48,16 @@ export default function TeacherAssignmentsPage() {
 
   if (user?.role === ROLES.STUDENT) {
     return (
-      <div className="space-y-8 animate-fade-in-up max-w-xl pb-24 lg:pb-0">
-        <div className="pb-4 border-b border-white/5">
-          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Assignments</h1>
-          <p className="hidden sm:block text-white/40 text-sm mt-2 leading-relaxed">
-            Your assignment inbox and submission tracking will be available here in a future update.
-          </p>
-        </div>
+      <div className="space-y-8 animate-fade-in pb-24 lg:pb-0">
+        <PageHeader
+          title="Assignments"
+          description="Your assignment inbox and submission tracking will be available here in a future update."
+        />
+        <EmptyState
+          icon={Users}
+          title="Student Inbox Coming Soon"
+          description="Inbox and submission tracking for student assignments will be available in an upcoming release."
+        />
       </div>
     );
   }
@@ -64,53 +67,66 @@ export default function TeacherAssignmentsPage() {
   }
 
   return (
-    <div className="space-y-8 animate-fade-in-up pb-24 lg:pb-0">
-      <div className="pb-4 border-b border-white/5">
-        <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Assignments</h1>
-        <p className="hidden sm:block text-white/40 text-sm mt-2 max-w-2xl leading-relaxed">
-          Create and track daily assignments for your subjects. View other teachers&apos; assignments in the same batch.
-          Use <span className="text-white/60 font-semibold">My assignments only</span> to focus on yours.
-        </p>
-      </div>
+    <div className="space-y-8 animate-fade-in pb-24 lg:pb-0">
+      <PageHeader
+        title="Assignments"
+        description="Create and track daily assignments for your subjects. View other teachers' assignments in the same batch. Use 'My assignments only' to focus on yours."
+      />
 
       {batches.length > 0 && (
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4 bg-white/[0.02] border border-white/8 p-4 sm:p-5 rounded-2xl shadow-sm">
-          <div className="flex items-center gap-2.5 text-white/60 shrink-0">
-            <div className="p-1.5 rounded-lg bg-white/5 border border-white/8 text-white/50">
-              <Users className="w-4 h-4" />
-            </div>
-            <label className="text-sm font-semibold tracking-wide">
-              Select Batch
-            </label>
-          </div>
-          <CustomSelect
+        <FilterBar className="bg-black-2 border border-white/5 p-4 sm:p-5 rounded-xl shadow-sm">
+          <FilterBar.Select
+            label="Select Batch"
             value={batchId}
-            onChange={setBatchId}
+            onChange={(e) => setBatchId(e.target.value)}
             options={batchOptions}
             placeholder="Select a batch"
             disabled={loadingBatches}
-            className="w-full max-w-md sm:ml-2"
           />
-        </div>
+        </FilterBar>
       )}
 
       {!loadingBatches && batches.length === 0 && (
-        <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-8 text-center text-sm">
-          <p className="text-white/35 font-light">You are not currently assigned to any active batches.</p>
-        </div>
+        <EmptyState
+          icon={Users}
+          title="No active batches"
+          description="You are not currently assigned to any active batches."
+        />
       )}
 
       {batchId && loadingBatch && (
-        <div className="flex flex-col items-center justify-center py-20 w-full gap-2.5 text-white/30">
-          <Loader2 className="h-8 w-8 animate-spin text-white/60" />
-          <span className="text-xs font-semibold text-white/40">Loading batch details...</span>
+        <div className="space-y-4">
+          <div className="flex items-center justify-between border-b border-white/5 pb-3">
+            <Skeleton className="h-6 w-32 rounded-md" />
+            <Skeleton className="h-8 w-24 rounded-lg" />
+          </div>
+          <div className="grid gap-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div
+                key={i}
+                className="bg-black-2 border border-white/5 rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 animate-pulse"
+              >
+                <div className="space-y-3 flex-1">
+                  <div className="flex gap-2 items-center">
+                    <Skeleton className="h-5 w-20 rounded-full" />
+                    <Skeleton className="h-4 w-24 rounded-md" />
+                  </div>
+                  <Skeleton className="h-5 w-1/3 rounded-md" />
+                  <Skeleton className="h-4 w-2/3 rounded-md" />
+                </div>
+                <Skeleton className="h-7 w-20 rounded-lg shrink-0" />
+              </div>
+            ))}
+          </div>
         </div>
       )}
       
       {batchId && !loadingBatch && isError && (
-        <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-8 text-center text-sm text-rose-400/90 font-medium">
-          Could not load this batch. You may not have access.
-        </div>
+        <EmptyState
+          icon={AlertCircle}
+          title="Could not load batch"
+          description="We encountered an error loading this batch. You may not have access."
+        />
       )}
       
       {batch && !loadingBatch && !isError && (

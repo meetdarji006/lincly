@@ -11,6 +11,7 @@ import {
   buildBatchTeachersCacheKey,
   getOrWarmBatchAnalysisCache,
 } from "./batch.cache.js";
+import { findTopLeaderboard } from "../leaderboard/leaderboard.repository.js";
 
 export const batchDashboardService = {
   async getBatchOverview(batchId, instituteId) {
@@ -56,5 +57,21 @@ export const batchDashboardService = {
 
     await getOrWarmBatchAnalysisCache(batchId, instituteId);
     return batchTeachersCache.getSync(cacheKey);
+  },
+
+  async getBatchLeaderboard(batchId) {
+    // Leaderboard is stored in the student_leaderboard_stats table which is
+    // updated by the LeaderboardScheduler after every test/attendance/assignment change.
+    // We fetch top 10 directly — no cache needed as it's an indexed read.
+    const rows = await findTopLeaderboard(batchId, 10);
+    return rows.map((r) => ({
+      studentId: r.studentId,
+      name: r.name,
+      rank: r.rank,
+      percentage: Number(r.compositeScore).toFixed(2),
+      attendanceScore: Number(r.attendanceScore).toFixed(2),
+      testScore: Number(r.testScore).toFixed(2),
+      assignmentScore: Number(r.assignmentScore).toFixed(2),
+    }));
   },
 };

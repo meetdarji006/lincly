@@ -1,8 +1,8 @@
 import { asyncHandler } from "../../lib/async-handler.js";
 import { clearAuthCookies, setAuthCookies } from "../../lib/cookies.js";
 import { success } from "../../lib/utils.js";
-import { getMe as getMeService, login as loginService, logout as logoutService, refresh as refreshService, registerOwner as registerOwnerService, requestPasswordReset as forgotPasswordService, checkPasswordResetOtp as checkPasswordResetOtpService, resetPassword as resetPasswordService, verifyEmail as verifyEmailService, verifyLoginOtp as verifyLoginOtpService, resendVerificationOtp as resendVerificationOtpService } from "./auth.service.js";
-import { parseForgotPassword, parseVerifyForgotPasswordOtp, parseLogin, parseRegister, parseResetPassword, parseVerifyEmail, parseVerifyLoginOtp } from "./auth.validators.js";
+import { getMe as getMeService, login as loginService, logout as logoutService, refresh as refreshService, registerOwner as registerOwnerService, requestPasswordReset as forgotPasswordService, checkPasswordResetOtp as checkPasswordResetOtpService, resetPassword as resetPasswordService, verifyEmail as verifyEmailService, verifyLoginOtp as verifyLoginOtpService, resendVerificationOtp as resendVerificationOtpService, changePassword as changePasswordService } from "./auth.service.js";
+import { parseForgotPassword, parseVerifyForgotPasswordOtp, parseLogin, parseRegister, parseResetPassword, parseVerifyEmail, parseVerifyLoginOtp, parseChangePassword } from "./auth.validators.js";
 
 export const registerOwner = asyncHandler(async (req, res) => {
   const result = await registerOwnerService(parseRegister(req.body));
@@ -88,5 +88,15 @@ export const resendVerificationOtp = asyncHandler(async (req, res) => {
   // Always respond with the same message — never reveal whether the email exists.
   await resendVerificationOtpService(email).catch(() => {});
   return success(res, null, "If this email is pending verification, a new code has been sent.", 200);
+});
+
+export const changePassword = asyncHandler(async (req, res) => {
+  const { currentPassword, newPassword } = parseChangePassword(req.body);
+  await changePasswordService({
+    userId: req.user.id,
+    currentPassword,
+    newPassword,
+  });
+  return success(res, null, "Password changed successfully", 200);
 });
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useUpdateBatchMutation } from "@/hooks/useBatches";
+import ScheduleSelect from "@/components/ui/ScheduleSelect";
 
 export function EditBatchModal({ batch, onClose }) {
   const { mutate: updateBatch, isPending } = useUpdateBatchMutation();
@@ -48,10 +49,9 @@ export function EditBatchModal({ batch, onClose }) {
           </div>
           <div>
             <label className="block text-sm font-medium text-text-secondary mb-1">Schedule</label>
-            <input
-              type="text" value={formData.schedule}
-              onChange={(e) => setFormData({ ...formData, schedule: e.target.value })}
-              className="w-full px-4 py-2.5 bg-surface-input border border-border rounded-[var(--radius-md)] text-text-primary outline-none focus:border-accent-400 text-sm"
+            <ScheduleSelect 
+              value={formData.schedule} 
+              onChange={(val) => setFormData({ ...formData, schedule: val })} 
             />
           </div>
           <div className="flex gap-4">

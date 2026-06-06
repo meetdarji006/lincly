@@ -1,8 +1,7 @@
-import { useState } from "react";
-import { createPortal } from "react-dom";
+import React, { useState } from "react";
 import { useTeachersQuery, useCreateTeacherMutation, useDeleteTeacherMutation } from "@/hooks/useTeachers";
-import { UserPlus, Loader2, UserCog, Edit2, Trash2 } from "lucide-react";
-import { EmptyState } from "@/components/EmptyState";
+import { UserPlus, UserCog, Edit2, Trash2 } from "lucide-react";
+import { PageHeader, DataTable, EmptyState, Modal } from "@lincly/ui-kit";
 import { EditTeacherModal } from "@/components/teachers/edit-teacher-modal";
 
 export default function TeachersList() {
@@ -29,204 +28,231 @@ export default function TeachersList() {
     }
   };
 
-  return (
-    <div>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-xl sm:text-2xl font-semibold text-white tracking-tight">Teachers</h1>
+  const columns = [
+    {
+      header: "Name",
+      key: "name",
+      render: (teacher) => (
+        <div>
+          <div className="text-sm font-semibold text-white">{teacher.name}</div>
+          <div className="text-xs text-white/35 font-medium mt-0.5">{teacher.email}</div>
+        </div>
+      ),
+    },
+    {
+      header: "Batches",
+      key: "batches",
+      render: (teacher) => (
+        <div className="flex flex-wrap gap-1.5">
+          {teacher.batches?.length > 0 ? (
+            teacher.batches.map((b) => (
+              <span
+                key={b.id}
+                className="px-2 py-0.5 text-[10px] font-bold bg-white/5 text-white/60 border border-white/5 rounded-md whitespace-nowrap"
+              >
+                {b.name}
+              </span>
+            ))
+          ) : (
+            <span className="px-2 py-0.5 text-[10px] bg-white/5 text-white/20 border border-white/5 rounded-md whitespace-nowrap italic">
+              Unassigned
+            </span>
+          )}
+        </div>
+      ),
+    },
+    {
+      header: "Phone",
+      key: "phone",
+      render: (teacher) => <span className="text-white/50 text-sm font-medium">{teacher.phone}</span>,
+    },
+    {
+      header: "",
+      key: "actions",
+      width: "80px",
+      hideOnMobile: true,
+      render: (teacher) => (
+        <div className="flex items-center gap-1.5 justify-end">
+          <button
+            onClick={() => setSelectedTeacher(teacher)}
+            title="Edit teacher"
+            className="p-1.5 rounded-lg text-white/25 hover:text-white hover:bg-white/5 transition-all opacity-100 lg:opacity-0 lg:group-hover:opacity-100 cursor-pointer"
+          >
+            <Edit2 size={14} />
+          </button>
+          <button
+            onClick={() => handleDeleteTeacher(teacher.id, teacher.name)}
+            disabled={isDeleting}
+            title="Delete teacher"
+            className="p-1.5 rounded-lg text-white/25 hover:text-red-400 hover:bg-red-500/10 transition-all opacity-100 lg:opacity-0 lg:group-hover:opacity-100 disabled:opacity-50 cursor-pointer"
+          >
+            <Trash2 size={14} />
+          </button>
+        </div>
+      ),
+    },
+  ];
+
+  const renderTeacherMobileCard = (teacher) => (
+    <div
+      key={teacher.id}
+      className="p-5 bg-black-2 border border-white/5 rounded-xl space-y-3 shadow-sm relative pr-16 animate-fade-in"
+    >
+      <div>
+        <span className="text-[10px] font-bold text-white/30 uppercase tracking-wider block mb-1">
+          Name
+        </span>
+        <div className="text-sm font-bold text-white">{teacher.name}</div>
+        <div className="text-xs text-white/35 mt-0.5">{teacher.email}</div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-y-3 gap-x-2 pt-3 border-t border-white/5">
+        <div>
+          <span className="text-[10px] font-bold text-white/30 uppercase tracking-wider block mb-0.5">
+            Phone
+          </span>
+          <span className="text-xs text-white/70">{teacher.phone || "N/A"}</span>
+        </div>
+        <div>
+          <span className="text-[10px] font-bold text-white/30 uppercase tracking-wider block mb-0.5">
+            Batches
+          </span>
+          <div className="flex flex-wrap gap-1">
+            {teacher.batches?.length > 0 ? (
+              teacher.batches.map((b) => (
+                <span
+                  key={b.id}
+                  className="px-1.5 py-0.5 text-[9px] font-bold bg-white/5 text-white/60 border border-white/5 rounded"
+                >
+                  {b.name}
+                </span>
+              ))
+            ) : (
+              <span className="text-[9px] text-white/20 italic">Unassigned</span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="absolute right-4 top-1/2 -translate-y-1/2 flex flex-col items-center gap-1 shrink-0">
         <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-white/90 text-black rounded-lg text-sm font-medium transition-colors"
+          onClick={() => setSelectedTeacher(teacher)}
+          className="p-2 rounded-lg text-white/30 hover:text-white hover:bg-white/5 transition-all cursor-pointer"
         >
-          <UserPlus size={15} />
-          <span className="hidden sm:inline">Add Teacher</span>
-          <span className="sm:hidden">Add</span>
+          <Edit2 size={14} />
+        </button>
+        <button
+          onClick={() => handleDeleteTeacher(teacher.id, teacher.name)}
+          disabled={isDeleting}
+          className="p-2 rounded-lg text-white/30 hover:text-red-400 hover:bg-red-500/10 transition-all cursor-pointer"
+        >
+          <Trash2 size={14} />
         </button>
       </div>
+    </div>
+  );
 
-      {/* Desktop: Table | Mobile: Cards */}
-      <div className="bg-white/[0.02] border border-white/8 rounded-2xl overflow-hidden">
-        {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-32 w-full gap-3 text-white/30">
-            <Loader2 className="h-10 w-10 animate-spin text-white/60" />
-            <span className="text-sm font-medium text-white/40">Loading teachers…</span>
-          </div>
-        ) : teachers.length === 0 ? (
-          <div className="p-8">
-            <EmptyState 
-              icon={UserCog}
-              title="No teachers yet"
-              description="You haven't added any teachers to your institute yet. Add a teacher manually to start assigning them to batches."
-              action={
-                <button onClick={() => setIsModalOpen(true)} className="px-4 py-2 bg-white hover:bg-white/90 text-black rounded-lg text-sm font-medium transition-colors flex items-center gap-2 mx-auto">
-                  <UserPlus size={16} /> Add First Teacher
-                </button>
-              }
+  return (
+    <div className="animate-fade-in">
+      <PageHeader
+        title="Teachers"
+        description="Manage your institute's teaching faculty and assign them to active class batches."
+        actions={
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-white/90 text-black rounded-lg text-sm font-bold transition-all cursor-pointer active:scale-[0.98]"
+          >
+            <UserPlus size={14} />
+            <span className="hidden sm:inline">Add Teacher</span>
+            <span className="sm:hidden">Add</span>
+          </button>
+        }
+      />
+
+      <DataTable
+        columns={columns}
+        data={teachers}
+        isLoading={isLoading}
+        renderMobileCard={renderTeacherMobileCard}
+        emptyState={
+          <EmptyState
+            icon={UserCog}
+            title="No teachers yet"
+            description="You haven't added any teachers to your institute yet. Add a teacher manually to start assigning them to batches."
+            action={
+              <button
+                onClick={() => setIsModalOpen(true)}
+                className="px-4 py-2 bg-white hover:bg-white/90 text-black rounded-lg text-sm font-bold transition-all flex items-center gap-2 mx-auto cursor-pointer"
+              >
+                <UserPlus size={16} /> Add First Teacher
+              </button>
+            }
+          />
+        }
+      />
+
+      <Modal open={isModalOpen} onClose={() => setIsModalOpen(false)} title="Add New Teacher" size="sm">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-white/40 uppercase tracking-wider mb-1.5 pl-1">
+              Full Name
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. John Doe"
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              className="w-full h-10 px-3 bg-white/[0.02] border border-white/5 rounded-lg text-white outline-none focus:border-accent-400 focus:bg-white/[0.04] transition-all text-sm placeholder:text-white/20"
             />
           </div>
-        ) : (
-          <>
-            <table className="w-full text-left border-collapse hidden sm:table">
-              <thead>
-                <tr className="border-b border-white/8 bg-white/[0.01]">
-                  <th className="px-5 py-3 text-xs font-semibold text-white/35 uppercase tracking-wider">Name</th>
-                  <th className="px-5 py-3 text-xs font-semibold text-white/35 uppercase tracking-wider">Batches</th>
-                  <th className="px-5 py-3 text-xs font-semibold text-white/35 uppercase tracking-wider">Phone</th>
-                  <th className="px-5 py-3 w-8"></th>
-                </tr>
-              </thead>
-              <tbody>
-                {teachers.map((teacher) => (
-                  <tr key={teacher.id} className="group border-b border-white/5 last:border-0 hover:bg-white/[0.015] transition-colors">
-                    <td className="px-5 py-3.5 text-sm text-white font-medium">
-                      <div>{teacher.name}</div>
-                      <div className="text-xs text-white/35 font-normal mt-0.5">{teacher.email}</div>
-                    </td>
-                    <td className="px-5 py-3.5 text-sm">
-                      <div className="flex flex-wrap gap-1.5">
-                        {teacher.batches?.length > 0 ? (
-                          teacher.batches.map(b => (
-                            <span key={b.id} className="px-2 py-0.5 text-[10px] font-semibold bg-white/10 text-white/70 border border-white/10 rounded-md whitespace-nowrap">
-                              {b.name}
-                            </span>
-                          ))
-                        ) : (
-                          <span className="px-2 py-0.5 text-[10px] bg-white/5 text-white/30 border border-white/5 rounded-md whitespace-nowrap italic">Unassigned</span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-5 py-3.5 text-sm text-white/50">{teacher.phone}</td>
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center justify-end gap-1">
-                        <button
-                          onClick={() => setSelectedTeacher(teacher)}
-                          title="Edit teacher"
-                          className="p-1.5 rounded-lg text-white/20 hover:text-white hover:bg-white/5 transition-colors opacity-0 group-hover:opacity-100"
-                        >
-                          <Edit2 size={14} />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteTeacher(teacher.id, teacher.name)}
-                          disabled={isDeleting}
-                          title="Delete teacher"
-                          className="p-1.5 rounded-lg text-white/20 hover:text-red-400 hover:bg-red-500/10 transition-colors opacity-0 group-hover:opacity-100 disabled:opacity-50"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            {/* Mobile cards */}
-            <div className="sm:hidden divide-y divide-white/5">
-              {teachers.map((teacher) => (
-                <div key={teacher.id} className="p-4">
-                  <p className="text-sm font-medium text-white">{teacher.name}</p>
-                  <p className="text-xs text-white/35 mb-2.5">{teacher.email}</p>
-                  
-                  <div className="flex flex-wrap gap-1.5 mb-2.5">
-                    {teacher.batches?.length > 0 ? (
-                      teacher.batches.map(b => (
-                        <span key={b.id} className="px-2 py-0.5 text-[10px] font-semibold bg-white/10 text-white/70 border border-white/10 rounded-md">
-                          {b.name}
-                        </span>
-                      ))
-                    ) : (
-                      <span className="px-2 py-0.5 text-[10px] bg-white/5 text-white/30 border border-white/5 rounded-md italic">Unassigned</span>
-                    )}
-                  </div>
-
-                  <p className="text-xs text-white/50">{teacher.phone}</p>
-                  
-                  <div className="mt-3 flex justify-end gap-2">
-                    <button
-                      onClick={() => setSelectedTeacher(teacher)}
-                      className="p-2 rounded-lg text-white/30 hover:text-white hover:bg-white/5 transition-colors"
-                    >
-                      <Edit2 size={15} />
-                    </button>
-                    <button
-                      onClick={() => handleDeleteTeacher(teacher.id, teacher.name)}
-                      disabled={isDeleting}
-                      className="p-2 rounded-lg text-white/30 hover:text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-50"
-                    >
-                      <Trash2 size={15} />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-
-      {isModalOpen && createPortal(
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center z-[100] p-4">
-          <div className="bg-[#0a0a0a] border border-white/8 rounded-2xl w-full sm:max-w-md p-6 animate-scale-in max-h-[90vh] overflow-y-auto relative z-[101]">
-            <h2 className="text-lg font-semibold text-white mb-4">Add New Teacher</h2>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-white/50 mb-1">Full Name</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. John Doe"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3 py-2 bg-white/[0.02] border border-white/8 rounded-lg text-white outline-none focus:border-white/20 text-sm placeholder:text-white/20"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-white/50 mb-1">Email Address</label>
-                <input
-                  type="email"
-                  required
-                  placeholder="e.g. john@example.com"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-3 py-2 bg-white/[0.02] border border-white/8 rounded-lg text-white outline-none focus:border-white/20 text-sm placeholder:text-white/20"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-white/50 mb-1">Phone Number</label>
-                <input
-                  type="tel"
-                  required
-                  placeholder="e.g. +91 98765 43210"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full px-3 py-2 bg-white/[0.02] border border-white/8 rounded-lg text-white outline-none focus:border-white/20 text-sm placeholder:text-white/20"
-                />
-              </div>
-              <div className="flex gap-3 mt-6 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-lg border border-white/8 text-white/50 hover:text-white hover:bg-white/5 transition-colors text-sm"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isPending}
-                  className="flex-1 py-2.5 rounded-lg bg-white text-black font-medium hover:bg-white/90 transition-colors disabled:opacity-50 text-sm"
-                >
-                  {isPending ? "Adding..." : "Add Teacher"}
-                </button>
-              </div>
-            </form>
+          <div>
+            <label className="block text-xs font-bold text-white/40 uppercase tracking-wider mb-1.5 pl-1">
+              Email Address
+            </label>
+            <input
+              type="email"
+              required
+              placeholder="e.g. john@example.com"
+              value={formData.email}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              className="w-full h-10 px-3 bg-white/[0.02] border border-white/5 rounded-lg text-white outline-none focus:border-accent-400 focus:bg-white/[0.04] transition-all text-sm placeholder:text-white/20"
+            />
           </div>
-        </div>,
-        document.body
-      )}
+          <div>
+            <label className="block text-xs font-bold text-white/40 uppercase tracking-wider mb-1.5 pl-1">
+              Phone Number
+            </label>
+            <input
+              type="tel"
+              required
+              placeholder="e.g. +91 98765 43210"
+              value={formData.phone}
+              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+              className="w-full h-10 px-3 bg-white/[0.02] border border-white/5 rounded-lg text-white outline-none focus:border-accent-400 focus:bg-white/[0.04] transition-all text-sm placeholder:text-white/20"
+            />
+          </div>
+          <div className="flex gap-3 mt-6 pt-2 border-t border-white/5">
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(false)}
+              className="flex-1 h-10 rounded-lg border border-white/5 text-white/50 hover:text-white hover:bg-white/5 transition-all text-xs font-semibold cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isPending}
+              className="flex-1 h-10 rounded-lg bg-white text-black font-semibold hover:bg-white/90 active:scale-[0.98] transition-all disabled:opacity-50 text-xs cursor-pointer"
+            >
+              {isPending ? "Adding..." : "Add Teacher"}
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       {selectedTeacher && (
-        <EditTeacherModal
-          teacher={selectedTeacher}
-          onClose={() => setSelectedTeacher(null)}
-        />
+        <EditTeacherModal teacher={selectedTeacher} onClose={() => setSelectedTeacher(null)} />
       )}
     </div>
   );

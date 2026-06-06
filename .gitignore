@@ -22,3 +22,9 @@ apps/web/ca.crt
 
 # Admin utility scripts
 apps/api/src/scripts/grant-plan.js
+
+.kiro
+.agents
+.github/skills
+design.json
+config.json

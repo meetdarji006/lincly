@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 const getStatusTheme = (status) => {
     status = status.toUpperCase();
     switch (status) {
-        case 'PRESENT': return { color: 'text-emerald-400', border: 'border-emerald-500/20 bg-emerald-500/10', icon: CheckCircle };
+        case 'PRESENT': return { color: 'text-accent-400', border: 'border-accent-400/20 bg-accent-400/10', icon: CheckCircle };
         case 'ABSENT': return { color: 'text-rose-400', border: 'border-rose-500/20 bg-rose-500/10', icon: XCircle };
         case 'LATE':
         case 'HALF_DAY': return { color: 'text-amber-400', border: 'border-amber-500/20 bg-amber-500/10', icon: Clock };
@@ -30,12 +30,23 @@ const getDayName = (day, type) => {
 
 function LedgerRow({ item, isLast }) {
     const theme = getStatusTheme(item.status);
-    const Icon = theme.icon;
+
+    const getDotColorClass = (status) => {
+        status = status.toUpperCase();
+        switch (status) {
+            case 'PRESENT': return 'bg-accent-400 shadow-[0_0_8px_rgba(62,207,142,0.4)]';
+            case 'ABSENT': return 'bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.4)]';
+            case 'LATE':
+            case 'HALF_DAY': return 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.4)]';
+            case 'HOLIDAY': return 'bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.4)]';
+            default: return 'bg-white/35';
+        }
+    };
 
     return (
         <div className={`flex items-center py-3.5 ${!isLast ? 'border-b border-white/5' : ''}`}>
             {/* Date Box */}
-            <div className="mr-4 flex h-10 w-10 flex-col items-center justify-center rounded-lg border border-white/8 bg-white/5">
+            <div className="mr-4 flex h-10 w-10 flex-col items-center justify-center rounded-lg border border-white/5 bg-white/5">
                 <span className="text-sm font-semibold leading-none text-white tabular-nums">
                     {item.date}
                 </span>
@@ -54,10 +65,10 @@ function LedgerRow({ item, isLast }) {
                 </p>
             </div>
 
-            {/* Status Chip */}
-            <div className={`flex items-center rounded-md border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider ${theme.border} ${theme.color}`}>
-                <Icon size={12} className="mr-1.5" />
-                <span>
+            {/* Status Dot + Text */}
+            <div className="flex items-center gap-2 bg-white/[0.02] border border-white/5 px-2.5 py-1 rounded-md">
+                <span className={`h-1.5 w-1.5 rounded-full ${getDotColorClass(item.status)}`} />
+                <span className={`text-[9px] font-bold uppercase tracking-wider ${theme.color}`}>
                     {item.status}
                 </span>
             </div>
@@ -70,7 +81,7 @@ export default function AttendanceLedgerCard({ data }) {
 
     if (!data || !data.records || data.records.length === 0) {
         return (
-            <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-5 hover:bg-white/[0.035] hover:border-white/12 transition-all duration-200 animate-scale-in">
+            <div className="rounded-xl border border-white/5 bg-black-2 p-5 hover:border-white/10 hover:shadow-card-hover transition-all duration-300 animate-scale-in">
                 <div className="flex items-center justify-between mb-4">
                     <div className="flex-1">
                         <span className="mb-1 block text-[10px] font-semibold uppercase leading-none text-white/35 tracking-wider">
@@ -80,7 +91,7 @@ export default function AttendanceLedgerCard({ data }) {
                             Attendance History
                         </h3>
                     </div>
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 border border-white/8">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/5 border border-white/5">
                         <List size={16} className="text-white/50" />
                     </div>
                 </div>
@@ -114,7 +125,7 @@ export default function AttendanceLedgerCard({ data }) {
     });
 
     return (
-        <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-5 hover:bg-white/[0.035] hover:border-white/12 transition-all duration-200 flex flex-col h-full justify-between animate-scale-in">
+        <div className="rounded-xl border border-white/5 bg-black-2 p-5 hover:border-white/10 hover:shadow-card-hover transition-all duration-300 flex flex-col h-full justify-between animate-scale-in">
             <div>
                 <div className="flex items-center justify-between">
                     <div className="flex-1">
@@ -126,7 +137,7 @@ export default function AttendanceLedgerCard({ data }) {
                         </h3>
                     </div>
 
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 border border-white/8">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/5 border border-white/5">
                         <List size={16} className="text-white/50" />
                     </div>
                 </div>
@@ -147,7 +158,7 @@ export default function AttendanceLedgerCard({ data }) {
             <div className="mt-4">
                 <button
                     onClick={() => navigate('/dashboard/attendance')}
-                    className="flex w-full items-center justify-center rounded-lg border border-white/8 py-2 text-xs font-semibold text-white/50 hover:text-white hover:bg-white/5 hover:border-white/12 transition-all"
+                    className="flex w-full items-center justify-center rounded-lg border border-white/5 py-2 text-xs font-semibold text-white/50 hover:text-white hover:bg-white/5 hover:border-white/10 transition-all cursor-pointer"
                 >
                     View Full History <ArrowRight size={13} className="ml-1" />
                 </button>

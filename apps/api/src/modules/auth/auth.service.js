@@ -200,10 +200,6 @@ export async function checkPasswordResetOtp({ email, otp }) {
   await checkOtp(email, otp);
 }
 
-/**
- * Step 2 of password reset: verify OTP and set the new password.
- * Revokes all existing refresh tokens so active sessions are force-logged-out.
- */
 export async function resetPassword({ email, otp, newPassword }) {
   await verifyOtp(email, otp);
 
@@ -216,4 +212,21 @@ export async function resetPassword({ email, otp, newPassword }) {
   // Invalidate all active sessions — user must log in fresh with the new password.
   await revokeAllUserTokens(user.id);
   meCache.invalidate(user.id);
+}
+
+/**
+ * Changes password for an already authenticated user.
+ */
+export async function changePassword({ userId, currentPassword, newPassword }) {
+  const user = await findUserById(userId);
+  if (!user) throw new UnauthorizedError("User not found");
+
+  const isMatch = await verifyPassword(currentPassword, user.passwordHash);
+  if (!isMatch) throw new UnauthorizedError("Incorrect current password");
+
+  const passwordHash = await hashPassword(newPassword);
+  await updateUserPassword(user.email, passwordHash);
+
+  // Note: we do not log out the user per the user's requirement.
+  // Their current JWTs remain valid since tokenVersion isn't currently strictly checked on JWT verify.
 }

@@ -86,6 +86,13 @@ export const getBatchTeachers = asyncHandler(async (req, res) => {
   return success(res, data, "Batch teachers retrieved", 200);
 });
 
+export const getBatchLeaderboard = asyncHandler(async (req, res) => {
+  const { batchId } = req.params;
+
+  const data = await dashboardService.getBatchLeaderboard(batchId);
+  return success(res, data, "Batch leaderboard retrieved", 200);
+});
+
 // ── Teacher Dashboard ──
 
 export const getTeacherOverview = asyncHandler(async (req, res) => {

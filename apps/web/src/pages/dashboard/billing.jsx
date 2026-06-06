@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "@/stores/auth-store";
 import { getSubscriptionAPI, createOrderAPI, verifyPaymentAPI } from "@/api/payments";
 import { loadRazorpayScript } from "@/lib/razorpay";
-import { Check, Loader2, ArrowUpRight } from "lucide-react";
+import { Check, Loader2, ArrowUpRight, AlertCircle } from "lucide-react";
+import { PageHeader, Skeleton } from "@lincly/ui-kit";
 
 function limitLabel(n) {
   return n === -1 ? "Unlimited" : n;
@@ -19,14 +20,18 @@ export default function BillingPage() {
 
   useEffect(() => {
     if (!subscription) {
-      getSubscriptionAPI().then(updateSub).catch(() => {}).finally(() => setLoading(false));
+      getSubscriptionAPI()
+        .then(updateSub)
+        .catch(() => {})
+        .finally(() => setLoading(false));
     }
   }, [subscription, updateSub]);
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 text-white/40 text-sm py-12">
-        <Loader2 size={15} className="animate-spin" /> Loading…
+      <div className="max-w-xl space-y-8 animate-fade-in">
+        <PageHeader title="Billing" description="Manage your plan and subscription." />
+        <Skeleton.Card height={240} />
       </div>
     );
   }
@@ -55,7 +60,7 @@ export default function BillingPage() {
           description: `Renew ${order.planName} Plan`,
           order_id:    order.orderId,
           prefill:     { name: user?.name || "", email: user?.email || "" },
-          theme:       { color: "#18181b" },
+          theme:       { color: "#3ecf8e" },
           modal:       { ondismiss: () => reject(new Error("cancelled")) },
           handler: async (res) => {
             try {
@@ -84,44 +89,41 @@ export default function BillingPage() {
   };
 
   return (
-    <div className="max-w-xl space-y-8">
-      <div>
-        <h1 className="text-xl font-semibold text-white mb-1">Billing</h1>
-        <p className="text-sm text-white/40">Manage your plan and subscription.</p>
-      </div>
+    <div className="max-w-xl space-y-8 animate-fade-in">
+      <PageHeader title="Billing" description="Manage your plan and subscription." />
 
       {/* Current plan card */}
-      <div className="rounded-xl border border-white/10 divide-y divide-white/8">
+      <div className="bg-black-2 rounded-xl border border-white/5 divide-y divide-white/5 overflow-hidden shadow-sm">
         {/* Plan header */}
-        <div className="p-5 flex items-start justify-between gap-4">
+        <div className="p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-sm font-medium text-white">{plan?.displayName || "Free"} plan</span>
-              <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
-                isActive ? "bg-white/10 text-white/50" : "bg-red-500/10 text-red-400"
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="text-sm font-bold text-white uppercase tracking-wider">{plan?.displayName || "Free"} plan</span>
+              <span className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase tracking-widest border ${
+                isActive ? "bg-accent-400/5 text-accent-400 border-accent-400/10" : "bg-red-500/5 text-red-400 border-red-500/10"
               }`}>
                 {isActive ? "Active" : subscription?.status || "Unknown"}
               </span>
             </div>
-            <p className="text-2xl font-semibold text-white">
+            <p className="text-3xl font-semibold text-white tracking-tight">
               {isFree ? "Free" : `₹${((plan?.priceInPaise || 0) / 100).toLocaleString("en-IN")}`}
               {!isFree && <span className="text-sm font-normal text-white/40 ml-1">/month</span>}
             </p>
             {periodEnd && (
-              <p className={`text-xs mt-1.5 ${daysLeft <= 5 ? "text-red-400" : "text-white/40"}`}>
+              <p className={`text-xs mt-2 font-medium ${daysLeft <= 5 ? "text-red-400" : "text-white/40"}`}>
                 Renews {periodEnd.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
                 {daysLeft !== null && daysLeft <= 7 && ` (${daysLeft}d left)`}
               </p>
             )}
-            {isFree && <p className="text-xs text-white/40 mt-1.5">No expiry</p>}
+            {isFree && <p className="text-xs text-white/40 mt-2 font-medium">No expiry</p>}
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+          <div className="flex sm:flex-col gap-2 shrink-0 sm:w-36">
             {!isFree && (
               <button
                 onClick={handleRenew}
                 disabled={paying}
-                className="flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-white text-black hover:bg-white/90 disabled:opacity-50 transition-colors"
+                className="w-full flex items-center justify-center gap-1.5 text-xs font-bold h-9 px-3 rounded-lg bg-white text-black hover:bg-white/90 active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer shadow-sm"
               >
                 {paying ? (
                   <>
@@ -130,7 +132,7 @@ export default function BillingPage() {
                   </>
                 ) : (
                   <>
-                    Renew plan
+                    Renew Plan
                     <ArrowUpRight size={12} />
                   </>
                 )}
@@ -139,32 +141,33 @@ export default function BillingPage() {
             <Link
               to="/pricing"
               id="billing-change-plan"
-              className="flex items-center justify-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg border border-white/10 bg-white/[0.02] text-white hover:bg-white/5 transition-colors"
+              className="w-full flex items-center justify-center gap-1.5 text-xs font-semibold h-9 px-3 rounded-lg border border-white/5 bg-white/[0.02] text-white hover:bg-white/5 transition-colors text-center"
             >
-              {isFree ? "Upgrade" : "Change plan"}
+              {isFree ? "Upgrade" : "Change Plan"}
               <ArrowUpRight size={12} />
             </Link>
           </div>
         </div>
 
         {errorMsg && (
-          <div className="px-5 py-3 bg-rose-500/10 border-b border-rose-500/20 text-xs font-medium text-rose-400">
+          <div className="px-6 py-3.5 bg-red-500/10 border-b border-red-500/20 text-xs font-bold text-red-400 flex items-center gap-2">
+            <AlertCircle size={14} className="shrink-0" />
             {errorMsg}
           </div>
         )}
 
         {/* Limits */}
-        <div className="px-5 py-4">
-          <p className="text-[11px] font-medium text-white/30 uppercase tracking-wider mb-3">Plan limits</p>
+        <div className="p-6">
+          <p className="text-[10px] font-bold text-white/30 uppercase tracking-widest mb-3">Plan Limits</p>
           <div className="grid grid-cols-3 gap-4">
             {[
-              { label: "Students", value: limitLabel(plan?.maxStudents ?? 30) },
-              { label: "Teachers", value: limitLabel(plan?.maxTeachers ?? 1) },
-              { label: "Batches",  value: limitLabel(plan?.maxBatches  ?? 2) },
+              { label: "Students Limit", value: limitLabel(plan?.maxStudents ?? 30) },
+              { label: "Teachers Limit", value: limitLabel(plan?.maxTeachers ?? 1) },
+              { label: "Batches Limit",  value: limitLabel(plan?.maxBatches  ?? 2) },
             ].map((item) => (
-              <div key={item.label}>
-                <p className="text-lg font-semibold text-white">{item.value}</p>
-                <p className="text-xs text-white/40 mt-0.5">{item.label}</p>
+              <div key={item.label} className="space-y-0.5">
+                <p className="text-xl font-bold text-white tracking-tight">{item.value}</p>
+                <p className="text-xs text-white/40 font-medium">{item.label}</p>
               </div>
             ))}
           </div>
@@ -172,12 +175,12 @@ export default function BillingPage() {
 
         {/* Features */}
         {plan?.features?.length > 0 && (
-          <div className="px-5 py-4">
-            <p className="text-[11px] font-medium text-white/30 uppercase tracking-wider mb-3">Included</p>
-            <ul className="space-y-2">
+          <div className="p-6">
+            <p className="text-[10px] font-bold text-white/30 uppercase tracking-widest mb-3">Features Included</p>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
               {plan.features.map((f, i) => (
-                <li key={i} className="flex items-center gap-2 text-sm text-white/60">
-                  <Check size={12} className="text-white/30 shrink-0" />
+                <li key={i} className="flex items-center gap-2 text-xs text-white/60 font-medium">
+                  <Check size={12} className="text-accent-400 shrink-0" />
                   {f}
                 </li>
               ))}
@@ -187,26 +190,28 @@ export default function BillingPage() {
 
         {/* Payment reference */}
         {subscription?.razorpayPaymentId && (
-          <div className="px-5 py-4">
-            <p className="text-[11px] font-medium text-white/30 uppercase tracking-wider mb-2">Last payment</p>
-            <p className="text-xs text-white/40 font-mono">{subscription.razorpayPaymentId}</p>
+          <div className="p-6 bg-white/[0.005]">
+            <p className="text-[10px] font-bold text-white/30 uppercase tracking-widest mb-1.5">Last Payment Reference</p>
+            <p className="text-xs text-white/40 font-mono font-medium">{subscription.razorpayPaymentId}</p>
           </div>
         )}
       </div>
 
       {/* Upgrade nudge for free plan */}
       {isFree && (
-        <div className="rounded-xl border border-white/8 p-5">
-          <p className="text-sm font-medium text-white mb-1">Need more capacity?</p>
-          <p className="text-xs text-white/40 mb-4">
-            The Free plan supports up to 30 students, 1 teacher, and 2 batches.
-            Upgrade to add more and unlock additional features.
-          </p>
+        <div className="bg-black-2 rounded-xl border border-white/5 p-6 space-y-4">
+          <div>
+            <p className="text-sm font-bold text-white mb-1">Need more capacity?</p>
+            <p className="text-xs text-white/40 leading-relaxed font-medium">
+              The Free plan supports up to 30 students, 1 teacher, and 2 batches.
+              Upgrade to add more and unlock premium test analytics, materials vault and custom domain integrations.
+            </p>
+          </div>
           <Link
             to="/pricing"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-white/70 hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-accent-400 hover:text-accent-300 transition-colors"
           >
-            View plans <ArrowUpRight size={12} />
+            View pricing plans <ArrowUpRight size={12} />
           </Link>
         </div>
       )}

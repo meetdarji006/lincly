@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
-import { CheckCircle2, XCircle, Clock, Calendar as CalendarIcon, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import { useMonthlyAttendanceQuery } from "@/hooks/useAttendance";
+import { Skeleton } from "@lincly/ui-kit";
 
 const STATUS_THEME = {
-  PRESENT: { bg: "bg-emerald-500/10 border border-emerald-500/20", text: "text-emerald-400", dot: "bg-emerald-400", iconColor: "text-emerald-400", Icon: CheckCircle2 },
+  PRESENT: { bg: "bg-accent-400/10 border border-accent-400/20", text: "text-accent-400", dot: "bg-accent-400", iconColor: "text-accent-400", Icon: CheckCircle2 },
   ABSENT: { bg: "bg-rose-500/10 border border-rose-500/20", text: "text-rose-400", dot: "bg-rose-400", iconColor: "text-rose-400", Icon: XCircle },
   HALF_DAY: { bg: "bg-amber-500/10 border border-amber-500/20", text: "text-amber-400", dot: "bg-amber-400", iconColor: "text-amber-400", Icon: Clock },
   LATE: { bg: "bg-amber-500/10 border border-amber-500/20", text: "text-amber-400", dot: "bg-amber-400", iconColor: "text-amber-400", Icon: Clock },
@@ -18,13 +19,13 @@ const StatItem = ({ label, count, type }) => {
   const theme = STATUS_THEME[type] || STATUS_THEME.DEFAULT;
   const Icon = theme.Icon;
   return (
-    <div className="flex-1 bg-white/[0.01] rounded-2xl p-2.5 flex items-center mb-2 mx-1 border border-white/5 hover:bg-white/[0.02] transition-colors">
+    <div className="flex-1 bg-white/[0.005] rounded-xl p-2.5 flex items-center mb-2 mx-1 border border-white/5 hover:bg-white/[0.02] transition-colors">
       <div className={`w-7 h-7 rounded-full flex items-center justify-center mr-2.5 shrink-0 ${theme.bg}`}>
         {Icon && <Icon className={`w-3.5 h-3.5 ${theme.iconColor}`} />}
       </div>
       <div>
         <div className="text-base font-bold text-white leading-tight">{count}</div>
-        <div className="text-[9px] font-bold text-white/35 uppercase tracking-wide">{label}</div>
+        <div className="text-[9px] font-bold text-white/35 uppercase tracking-wide mt-0.5">{label}</div>
       </div>
     </div>
   );
@@ -119,11 +120,11 @@ export default function MonthlyCalendar() {
   };
 
   return (
-    <div className="max-w-[380px] rounded-2xl border border-white/8 bg-white/[0.02] p-4 md:p-5 hover:bg-white/[0.035] hover:border-white/12 transition-all duration-200 shadow-xl animate-scale-in">
+    <div className="max-w-[380px] rounded-xl border border-white/5 bg-black-2 p-4 md:p-5 hover:border-white/10 hover:shadow-card-hover transition-all duration-300 shadow-sm animate-scale-in">
       {/* Header */}
       <div className="flex items-center justify-between mb-5">
         <div>
-          <div className="text-white/35 text-[10px] font-bold uppercase mb-0.5">Attendance Log</div>
+          <div className="text-white/35 text-[10px] font-bold uppercase mb-0.5 tracking-wider">Attendance Log</div>
           <div className="flex items-center">
             <div className="text-xl font-bold text-white mr-1.5">{monthLabel}</div>
             <div className="text-xl font-medium text-white/40">{yearLabel}</div>
@@ -135,9 +136,9 @@ export default function MonthlyCalendar() {
           <button
             onClick={() => changeMonth(-1)}
             disabled={!hasPrevData}
-            className={`w-8 h-8 rounded-lg border flex items-center justify-center transition-colors ${
+            className={`w-8 h-8 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
               hasPrevData
-                ? "bg-white/5 border border-white/8 text-white hover:bg-white/10"
+                ? "bg-white/5 border border-white/5 text-white hover:bg-white/10"
                 : "bg-white/[0.02] border border-white/5 text-white/20 cursor-not-allowed"
             }`}
           >
@@ -146,9 +147,9 @@ export default function MonthlyCalendar() {
           <button
             onClick={() => changeMonth(1)}
             disabled={!hasNextData}
-            className={`w-8 h-8 rounded-lg border flex items-center justify-center transition-colors ${
+            className={`w-8 h-8 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
               hasNextData
-                ? "bg-white/5 border border-white/8 text-white hover:bg-white/10"
+                ? "bg-white/5 border border-white/5 text-white hover:bg-white/10"
                 : "bg-white/[0.02] border border-white/5 text-white/20 cursor-not-allowed"
             }`}
           >
@@ -158,9 +159,23 @@ export default function MonthlyCalendar() {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-white/60" />
-          <span className="ml-3 text-white/50 text-sm">Loading...</span>
+        <div className="space-y-4 animate-pulse">
+          {/* Days Header Skeletons */}
+          <div className="flex mb-2">
+            {WEEK_DAYS.map((day, index) => (
+              <div key={index} className="w-[14.28%] text-center">
+                <Skeleton className="h-3 w-8 mx-auto rounded-md" />
+              </div>
+            ))}
+          </div>
+          {/* Calendar Grid Skeletons */}
+          <div className="flex flex-wrap mb-6">
+            {Array.from({ length: 28 }).map((_, index) => (
+              <div key={index} className="w-[14.28%] p-1 aspect-square">
+                <Skeleton className="w-full h-full rounded-lg" />
+              </div>
+            ))}
+          </div>
         </div>
       ) : (
         <>

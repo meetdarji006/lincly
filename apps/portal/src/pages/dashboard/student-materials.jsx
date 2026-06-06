@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
-import { Loader2, BookOpen } from "lucide-react";
+import { BookOpen, AlertCircle } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { ROLES } from "@lincly/shared/constants";
 import { useStudentOverviewQuery } from "@/hooks/useDashboard";
 import { useBatchDetailQuery } from "@/hooks/useBatches";
 import { MaterialsTab } from "@/components/materials/MaterialsTab";
-import CustomSelect from "@/components/ui/CustomSelect";
+import { PageHeader, FilterBar, Skeleton, EmptyState } from "@lincly/ui-kit";
 
 export default function StudentMaterialsPage() {
   const user = useAuthStore((s) => s.user);
@@ -39,56 +39,46 @@ export default function StudentMaterialsPage() {
   const isCurrentlyLoading = loadingDashboard || (batches.length > 0 && !selectedBatchId);
 
   return (
-    <div className="space-y-8 animate-fade-in-up">
-      {/* Header */}
-      <div className="pb-4 border-b border-white/5">
-        <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Materials</h1>
-        <p className="hidden sm:block text-white/40 text-sm mt-2 max-w-2xl leading-relaxed">
-          Access class materials, PDFs, and images uploaded by your teachers.
-        </p>
-      </div>
+    <div className="space-y-8 animate-fade-in pb-24 lg:pb-0">
+      <PageHeader
+        title="Materials"
+        description="Access class materials, PDFs, and images uploaded by your teachers."
+      />
 
-      {/* Selectors Bar */}
       {batches.length > 1 && (
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4 bg-white/[0.02] border border-white/8 p-4 sm:p-5 rounded-2xl shadow-sm">
-          <div className="flex items-center gap-2.5 text-white/60 shrink-0">
-            <div className="p-1.5 rounded-lg bg-white/5 border border-white/8 text-white/60">
-              <BookOpen className="w-4 h-4" />
-            </div>
-            <label className="text-sm font-semibold tracking-wide">
-              Select Batch
-            </label>
-          </div>
-          <CustomSelect
+        <FilterBar className="bg-black-2 border border-white/5 p-4 sm:p-5 rounded-xl shadow-sm">
+          <FilterBar.Select
+            label="Select Batch"
             value={selectedBatchId}
-            onChange={setSelectedBatchId}
+            onChange={(e) => setSelectedBatchId(e.target.value)}
             options={batchOptions}
             placeholder="Select a batch"
             disabled={loadingDashboard || batches.length === 0}
-            className="w-full max-w-md sm:ml-2"
           />
-        </div>
+        </FilterBar>
       )}
 
-      {/* Content Area */}
-      {isCurrentlyLoading ? (
-        <div className="flex flex-col items-center justify-center py-32 w-full gap-3 text-white/30">
-          <Loader2 className="h-10 w-10 animate-spin text-white/60" />
-          <span className="text-sm font-medium text-white/40">Loading...</span>
+      {isCurrentlyLoading || (selectedBatchId && loadingBatchDetails) ? (
+        <div className="space-y-4 animate-pulse">
+          <Skeleton className="h-6 w-32 rounded-md" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Skeleton.Card height={110} />
+            <Skeleton.Card height={110} />
+            <Skeleton.Card height={110} />
+          </div>
         </div>
       ) : batches.length === 0 ? (
-        <div className="text-center py-12 bg-white/[0.02] border border-white/8 rounded-2xl text-white/35 font-light">
-          <p>You are not currently enrolled in any batches.</p>
-        </div>
-      ) : selectedBatchId && loadingBatchDetails ? (
-        <div className="flex flex-col items-center justify-center py-32 w-full gap-3 text-white/30">
-          <Loader2 className="h-10 w-10 animate-spin text-white/60" />
-          <span className="text-sm font-medium text-white/40">Loading batch details...</span>
-        </div>
+        <EmptyState
+          icon={BookOpen}
+          title="Not enrolled in any batches"
+          description="You haven't been added to any batches yet. Contact your administrator."
+        />
       ) : selectedBatchId && isError ? (
-        <div className="text-center py-12 bg-white/[0.02] border border-white/8 rounded-2xl text-rose-400 text-sm font-semibold">
-          <p>Could not load this batch.</p>
-        </div>
+        <EmptyState
+          icon={AlertCircle}
+          title="Could not load batch"
+          description="We encountered an error loading this batch. You may not have access."
+        />
       ) : batchDetails ? (
         <MaterialsTab batch={batchDetails} />
       ) : null}

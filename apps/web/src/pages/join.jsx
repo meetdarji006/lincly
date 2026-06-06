@@ -123,7 +123,7 @@ export default function JoinPage() {
                   <CustomSelect
                     name="batchId"
                     value={formData.batchId}
-                    onChange={handleChange}
+                    onChange={(val) => setFormData({ ...formData, batchId: val })}
                     options={(institute.batches || []).map(b => ({ label: b.name, value: b.id }))}
                     placeholder="Select a batch..."
                   />

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowRight, ShieldCheck, RefreshCw, Loader2 } from "lucide-react";
+import { ArrowRight, ShieldCheck, RefreshCw, Loader2, AlertCircle } from "lucide-react";
 import { LinclyLogo, AuthSideBanner } from "@lincly/ui-kit";
 import { useVerifyLoginOtpMutation, useLoginMutation } from "@/hooks/useAuth";
 import { useAuthStore } from "@/stores/auth-store";
@@ -133,8 +133,9 @@ export default function LoginOtpPage() {
             {/* Form */}
             <form className="space-y-5" onSubmit={handleVerify} id="portal-login-otp-form">
               {(errorMessage || forbiddenMsg) && (
-                <div className="p-3 bg-white/5 border border-white/10 rounded-lg">
-                  <p className="text-white/50 text-sm font-medium">{forbiddenMsg || errorMessage}</p>
+                <div className="flex gap-2 items-start p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+                  <AlertCircle size={15} className="mt-0.5 shrink-0" />
+                  <p className="font-medium">{forbiddenMsg || errorMessage}</p>
                 </div>
               )}
 
@@ -147,10 +148,11 @@ export default function LoginOtpPage() {
               )}
 
               {!email && (
-                <div className="p-3 bg-white/5 border border-white/10 rounded-lg">
-                  <p className="text-white/50 text-sm font-medium">
+                <div className="flex gap-2 items-start p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+                  <AlertCircle size={15} className="mt-0.5 shrink-0" />
+                  <p className="font-medium">
                     Session expired.{" "}
-                    <Link to="/login" className="underline text-white hover:text-white/80">
+                    <Link to="/login" className="underline hover:text-red-300">
                       Return to sign in.
                     </Link>
                   </p>

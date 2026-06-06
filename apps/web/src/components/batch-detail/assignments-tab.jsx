@@ -1,5 +1,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { FileText, Plus, Trash2, Edit3, Calendar as CalendarIcon, Eye, Loader2 } from "lucide-react";
+import { ROLES } from "@lincly/shared/constants";
+import { Skeleton } from "@lincly/ui-kit";
 import { format } from "date-fns";
 import { usePaginatedAssignmentsQuery, useDeleteAssignmentMutation } from "@/hooks/useAssignments";
 import { CreateAssignmentModal } from "@/components/batch-detail/create-assignment-modal";
@@ -60,57 +62,70 @@ export function AssignmentsTab({ batch, managedSubjectNames, assignableSubjects 
 
   return (
     <div className="bg-white/[0.02] border border-white/8 rounded-2xl overflow-hidden shadow-lg backdrop-blur min-w-0 max-w-full">
-      <div className="flex flex-col gap-3 px-5 py-4 border-b border-white/5 bg-white/[0.01]">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 justify-between">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 min-w-0">
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-              <FileText size={18} className="text-accent-400 shrink-0" />
-              <h2 className="text-base sm:text-lg font-bold text-white tracking-tight truncate">Assignments</h2>
-              <span className="px-2.5 py-0.5 bg-white/5 border border-white/5 text-white/50 text-xs rounded-full font-semibold shrink-0 tabular-nums">
-                {assignments.length}
-                {myAssignmentsOnly && allAssignments.length !== assignments.length ? (
-                  <span className="text-white/30 font-normal">/{allAssignments.length}</span>
-                ) : null}
-              </span>
-            </div>
-            <label className="inline-flex items-center gap-2 cursor-pointer select-none shrink-0 bg-white/5 border border-white/5 px-2.5 py-1 rounded-lg">
-              <input
-                type="checkbox"
-                checked={myAssignmentsOnly}
-                onChange={(e) => setMyAssignmentsOnly(e.target.checked)}
-                className="rounded border-white/10 bg-white/5 text-accent-500 focus:ring-accent-400/20"
-              />
-              <span className="text-xs font-semibold text-white/60 whitespace-nowrap">My assignments only</span>
-            </label>
+      {/* ── Top Header ── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between px-5 py-4 border-b border-white/5 gap-4 sm:gap-0 bg-white/[0.01]">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <FileText size={18} className="text-accent-400 shrink-0" />
+            <h2 className="text-base sm:text-lg font-bold text-white tracking-tight truncate">Assignments</h2>
+            <span className="hidden sm:inline-flex px-2.5 py-0.5 bg-white/5 border border-white/5 text-white/50 text-xs rounded-full font-semibold tabular-nums">
+              {assignments.length}
+              {myAssignmentsOnly && allAssignments.length !== assignments.length ? (
+                <span className="text-white/30 font-normal">/{allAssignments.length}</span>
+              ) : null}
+            </span>
           </div>
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:justify-end">
-            <select
-              value={subjectFilter}
-              onChange={(e) => setSubjectFilter(e.target.value)}
-              className="px-3.5 py-1.5 bg-white/5 border border-white/10 rounded-lg text-sm text-white outline-none focus:border-accent-400 min-w-[140px] flex-1 sm:flex-initial cursor-pointer"
-            >
-              <option value="" className="bg-black text-white">All subjects</option>
-              {(batch.subjects || []).map((s) => (
-                <option key={s.id} value={s.id} className="bg-black text-white">
-                  {s.subjectName}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={() => setCreateOpen(true)}
-              disabled={!canCreateAssignments}
-              title={
-                canCreateAssignments
-                  ? undefined
-                  : "You can only create assignments for subjects you teach in this batch"
-              }
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-accent-500 hover:bg-accent-600 disabled:bg-white/5 disabled:text-white/20 border border-transparent disabled:border-white/5 text-white text-sm font-semibold rounded-lg shadow-soft transition-all duration-200 cursor-pointer disabled:cursor-not-allowed shrink-0"
-            >
-              <Plus size={16} />
-              New
-            </button>
-          </div>
+          {/* Mobile Create Button */}
+          <button
+            type="button"
+            onClick={() => setCreateOpen(true)}
+            disabled={!canCreateAssignments}
+            className="sm:hidden flex items-center gap-1.5 px-3 py-1.5 bg-accent-500 hover:bg-accent-600 disabled:bg-white/5 disabled:text-white/20 text-white text-xs font-semibold rounded-lg shadow-soft transition-all"
+          >
+            <Plus size={14} />
+            New
+          </button>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-3 w-full sm:w-auto mt-3 sm:mt-0">
+          <button
+            type="button"
+            onClick={() => setMyAssignmentsOnly((v) => !v)}
+            className={`px-3 py-2 sm:py-1.5 text-xs sm:text-[11px] font-semibold rounded-lg border transition-all cursor-pointer shadow-soft whitespace-nowrap w-full sm:w-auto ${
+              myAssignmentsOnly
+                ? "bg-amber-500/10 text-amber-400 border-amber-500/20"
+                : "bg-white/5 text-white/40 border-white/5 hover:bg-white/10 hover:text-white/60"
+            }`}
+          >
+            {myAssignmentsOnly ? "All Assignments" : "My assignments only"}
+          </button>
+          <select
+            value={subjectFilter}
+            onChange={(e) => setSubjectFilter(e.target.value)}
+            className="w-full sm:w-[160px] px-3 py-2 sm:py-1.5 bg-white/5 border border-white/10 rounded-lg text-sm text-white outline-none focus:border-accent-400 cursor-pointer"
+          >
+            <option value="" className="bg-black text-white">All subjects</option>
+            {(batch.subjects || []).map((s) => (
+              <option key={s.id} value={s.id} className="bg-black text-white">
+                {s.subjectName}
+              </option>
+            ))}
+          </select>
+          {/* Desktop Create Button */}
+          <button
+            type="button"
+            onClick={() => setCreateOpen(true)}
+            disabled={!canCreateAssignments}
+            title={
+              canCreateAssignments
+                ? undefined
+                : "You can only create assignments for subjects you teach in this batch"
+            }
+            className="hidden sm:flex items-center justify-center gap-1.5 px-4 py-1.5 bg-accent-500 hover:bg-accent-600 disabled:bg-white/5 disabled:text-white/20 text-white text-sm font-semibold rounded-lg shadow-soft transition-all cursor-pointer shrink-0"
+          >
+            <Plus size={16} />
+            New
+          </button>
         </div>
       </div>
 
@@ -125,7 +140,11 @@ export function AssignmentsTab({ batch, managedSubjectNames, assignableSubjects 
       {!batch.students?.length ? (
         <div className="px-5 py-12 text-center text-sm text-white/35">No students in this batch yet.</div>
       ) : isLoading ? (
-        <div className="px-5 py-12 text-center text-sm text-white/35 animate-pulse font-medium">Loading assignments…</div>
+        <div className="p-5 grid gap-4 grid-cols-1 md:grid-cols-2">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton.Card key={i} height={180} />
+          ))}
+        </div>
       ) : allAssignments.length === 0 ? (
         <div className="px-5 py-12 text-center text-sm text-white/35">
           No assignments for this date

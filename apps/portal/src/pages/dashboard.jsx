@@ -15,14 +15,17 @@ import {
   UserCog,
   Users,
   Download,
+  KeyRound,
 } from "lucide-react";
 import { useLogoutMutation } from "@/hooks/useAuth";
 import { ROLES } from "@lincly/shared/constants";
+import { ChangePasswordModal } from "@/components/ChangePasswordModal";
 
 export default function Dashboard() {
   const user = useAuthStore((s) => s.user);
   const isExpired = useAuthStore((s) => s.isExpired);
   const { mutate: logout } = useLogoutMutation();
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
 
   // PWA Installation Prompts and State
   const [installPromptEvent, setInstallPromptEvent] = useState(window.deferredPrompt || null);
@@ -113,6 +116,13 @@ export default function Dashboard() {
             </button>
           )}
           <button
+            onClick={() => setIsChangePasswordOpen(true)}
+            className="p-2 text-white/40 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-all active:scale-95"
+            aria-label="Change Password"
+          >
+            <KeyRound size={18} />
+          </button>
+          <button
             onClick={() => logout()}
             className="p-2 text-white/40 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-all active:scale-95"
             aria-label="Logout"
@@ -123,20 +133,20 @@ export default function Dashboard() {
       </header>
 
       {/* DESKTOP SIDEBAR */}
-      <aside className="hidden lg:flex w-[260px] flex-col bg-[#080808] border-r border-white/5 shrink-0 z-50">
-        <div className="p-6 pb-4">
+      <aside className="hidden lg:flex w-[240px] flex-col bg-[#080808] border-r border-white/5 shrink-0 z-50">
+        <div className="p-5 pb-4 border-b border-white/5 mb-4">
           <Link to="/dashboard" className="inline-block hover:opacity-80 transition-opacity">
-            <LinclyLogo size={32} />
+            <LinclyLogo size={28} />
           </Link>
-          <div className="mt-8 flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white/[0.02] border border-white/8">
-            <div className="p-1 rounded-md bg-white/5 text-white/50">
-              <RoleIcon size={14} />
+          <div className="mt-5 flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white/[0.01] border border-white/5">
+            <div className="p-1 rounded bg-white/5 text-white/50">
+              <RoleIcon size={13} />
             </div>
-            <span className="text-[10px] font-semibold text-white/50 uppercase tracking-widest">{roleLabel}</span>
+            <span className="text-[10px] font-bold text-white/50 uppercase tracking-widest">{roleLabel}</span>
           </div>
         </div>
 
-        <nav className="flex-1 px-4 py-2 space-y-1.5 overflow-y-auto">
+        <nav className="flex-1 px-3 space-y-1 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -145,16 +155,17 @@ export default function Dashboard() {
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `group flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${isActive
-                    ? "text-white bg-white/5"
-                    : "text-white/40 hover:text-white hover:bg-white/[0.02]"
+                  `group flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                    isActive
+                      ? "text-white bg-white/[0.06] border-l-2 border-accent-400 pl-[10px] -ml-[1px] rounded-r-lg rounded-l-none font-semibold"
+                      : "text-white/40 hover:text-white hover:bg-white/[0.02]"
                   }`
                 }
               >
                 {({ isActive }) => (
                   <>
-                    <Icon size={18} strokeWidth={isActive ? 2.2 : 1.8} className={isActive ? "scale-105 transition-transform text-white" : "transition-transform group-hover:scale-105 text-white/40 group-hover:text-white"} />
-                    {item.label}
+                    <Icon size={17} strokeWidth={isActive ? 2.2 : 1.8} className={`shrink-0 ${isActive ? "text-white" : "text-white/40 group-hover:text-white"}`} />
+                    <span className="text-[13px]">{item.label}</span>
                   </>
                 )}
               </NavLink>
@@ -162,66 +173,76 @@ export default function Dashboard() {
           })}
         </nav>
 
-        {/* PWA Download Button - hidden if already installed */}
-        {!isAppInstalled && (
-          <div className="px-4 mb-2 animate-fade-in">
-            <button
-              onClick={handleInstallApp}
-              className="flex items-center justify-center gap-2 px-3 py-2 w-full rounded-lg text-xs font-semibold bg-white text-black hover:bg-white/90 active:scale-95 transition-all shadow-md cursor-pointer"
-            >
-              <ArrowUpRight size={13} className="rotate-45" />
-              Install Portal App
-            </button>
-          </div>
-        )}
-
-        <div className="p-4 m-4 mt-auto rounded-2xl bg-white/[0.02] border border-white/8">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-9 h-9 rounded-full bg-white/10 border border-white/10 flex items-center justify-center text-white font-semibold shrink-0">
-              {user?.name?.charAt(0).toUpperCase()}
+        <div className="p-4 border-t border-white/5 bg-[#050505] mt-auto">
+          <div className="flex items-center gap-3 px-1 mb-4">
+            <div className="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-sm font-semibold text-white shrink-0 uppercase">
+              {user?.name ? user.name[0] : "S"}
             </div>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-white truncate">{user?.name}</p>
               <p className="text-xs text-white/35 truncate mt-0.5">{user?.email}</p>
             </div>
           </div>
-          <button
-            onClick={() => logout()}
-            className="flex items-center justify-center gap-2 w-full py-2 rounded-lg text-sm font-medium text-white/40 hover:text-white hover:bg-white/5 transition-colors"
-          >
-            <LogOut size={16} className="text-white/40" />
-            Logout
-          </button>
+          
+          <div className="flex flex-col gap-2">
+            {!isAppInstalled && (
+              <button
+                onClick={handleInstallApp}
+                className="w-full h-9 flex items-center justify-center gap-2 px-3 rounded-lg text-xs font-bold bg-white text-black hover:bg-white/90 active:scale-[0.98] transition-all shadow cursor-pointer"
+              >
+                <Download size={14} className="shrink-0" />
+                <span className="truncate">Install</span>
+              </button>
+            )}
+            
+            <button
+              onClick={() => setIsChangePasswordOpen(true)}
+              className="w-full h-9 flex items-center justify-center gap-2 px-3 rounded-lg text-xs font-semibold text-white/40 hover:text-white hover:bg-white/5 border border-white/5 hover:border-white/10 transition-all cursor-pointer mb-2"
+            >
+              <KeyRound size={14} className="shrink-0" />
+              <span>Change Password</span>
+            </button>
+            
+            <button
+              onClick={() => logout()}
+              className="w-full h-9 flex items-center justify-center gap-2 px-3 rounded-lg text-xs font-semibold text-rose-400/60 hover:text-rose-400 hover:bg-rose-500/10 border border-white/5 hover:border-rose-500/20 transition-all cursor-pointer"
+            >
+              <LogOut size={14} className="shrink-0" />
+              <span>Logout</span>
+            </button>
+          </div>
         </div>
       </aside>
 
+      <ChangePasswordModal isOpen={isChangePasswordOpen} onClose={() => setIsChangePasswordOpen(false)} />
+
       {/* MAIN CONTENT AREA */}
-      <main className="flex-1 overflow-y-auto min-w-0 bg-black pb-[80px] lg:pb-0 relative">
-        <div className="max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 animate-fade-in-up">
+      <main id="main-scroll-container" className="flex-1 overflow-y-auto min-w-0 bg-black pb-[80px] lg:pb-0 relative">
+        <div className="max-w-[1400px] mx-auto p-5 sm:p-6 lg:p-8 animate-fade-in-up">
           {isExpired ? (
             <div className="flex flex-col items-center justify-center min-h-[60vh] bg-white/[0.01] border border-white/10 backdrop-blur-md rounded-2xl p-8 text-center max-w-lg mx-auto my-12 relative overflow-hidden shadow-2xl">
               {/* Subtle glowing underlight */}
               <div className="absolute -top-24 -left-24 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-              <div className="absolute -bottom-24 -right-24 w-48 h-48 bg-orange-600/10 rounded-full blur-3xl pointer-events-none" />
+              <div className="absolute -bottom-24 -right-24 w-48 h-48 bg-rose-500/10 rounded-full blur-3xl pointer-events-none" />
 
               <div className="w-16 h-16 bg-amber-500/10 border border-amber-500/20 rounded-full flex items-center justify-center text-amber-400 mb-6 shadow-[0_0_15px_rgba(245,158,11,0.1)]">
                 <GraduationCap size={28} />
               </div>
 
-              <h2 className="text-2xl font-bold text-white mb-3 tracking-tight">Access Suspended</h2>
+              <h2 className="text-2xl font-bold text-white mb-3 tracking-tight">Subscription Expired</h2>
 
               <p className="text-white/40 text-sm leading-relaxed mb-6 max-w-sm">
-                Your institute's subscription has expired. Please contact administration to restore access to your portal dashboard and batches.
+                Your institute's subscription has expired. Please contact the administrator to renew your plan and regain access to the portal.
               </p>
 
               <p className="text-white/40 text-xs mb-4">
-                Ask your institute owner to renew billing in the admin dashboard, or contact support.
+                If you believe this is an error, please reach out to our support team.
               </p>
               <a
-                href="mailto:meet.lincly@gmail.com"
+                href="mailto:support@lincly.com"
                 className="text-xs text-amber-400/80 font-medium px-4 py-2 bg-amber-500/5 border border-amber-500/10 rounded-full hover:bg-amber-500/10 transition-colors"
               >
-                Email meet.lincly@gmail.com
+                support@lincly.com
               </a>
             </div>
           ) : (
@@ -231,7 +252,7 @@ export default function Dashboard() {
       </main>
 
       {/* MOBILE BOTTOM NAV */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-black/95 backdrop-blur-md border-t border-white/5 flex items-center justify-around px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-10px_40px_rgba(0,0,0,0.5)]">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-black/95 backdrop-blur-md border-t-2 border-accent-400 flex items-center justify-around px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-10px_40px_rgba(0,0,0,0.5)]">
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -240,7 +261,7 @@ export default function Dashboard() {
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center w-full gap-1 p-1.5 rounded-xl text-[10px] sm:text-xs font-semibold transition-colors active:scale-95 ${isActive
+                `flex flex-col items-center justify-center w-full gap-1 p-1 rounded-xl text-[10px] sm:text-xs font-semibold transition-all active:scale-95 ${isActive
                   ? "text-white"
                   : "text-white/40 hover:text-white"
                 }`
@@ -248,7 +269,9 @@ export default function Dashboard() {
             >
               {({ isActive }) => (
                 <>
-                  <Icon size={20} strokeWidth={isActive ? 2.2 : 1.8} className={isActive ? "scale-105 transition-transform mb-0.5" : "transition-transform mb-0.5"} />
+                  <div className={`p-1.5 rounded-lg transition-all ${isActive ? "bg-white/10" : "bg-transparent"}`}>
+                    <Icon size={18} strokeWidth={isActive ? 2.2 : 1.6} className={isActive ? "scale-105 text-white" : "text-white/40"} />
+                  </div>
                   <span className="truncate">{item.label}</span>
                 </>
               )}

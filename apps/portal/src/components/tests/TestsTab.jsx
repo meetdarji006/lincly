@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { TrendingUp, Plus, Trash2, Calendar as CalendarIcon, Edit3, Eye } from "lucide-react";
 import { format } from "date-fns";
 import { useBatchTestsQuery, useDeleteTestMutation } from "@/hooks/useTests";
+import { Skeleton } from "@lincly/ui-kit";
 
 export function TestsTab({ batchId, managedSubjectNames, onAssign, onManageMarks }) {
   const { data: tests = [], isLoading } = useBatchTestsQuery(batchId);
@@ -26,51 +27,76 @@ export function TestsTab({ batchId, managedSubjectNames, onAssign, onManageMarks
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center p-10 text-text-muted">
-        Loading tests...
+      <div className="bg-white/[0.02] border border-white/8 rounded-2xl overflow-hidden p-5 space-y-4 animate-pulse">
+        <div className="flex items-center justify-between pb-4 border-b border-white/5">
+          <Skeleton className="h-6 w-48 rounded-md" />
+          <Skeleton className="h-8 w-24 rounded-lg" />
+        </div>
+        <div className="space-y-4">
+          <Skeleton.TableRow cols={4} />
+          <Skeleton.TableRow cols={4} />
+          <Skeleton.TableRow cols={4} />
+          <Skeleton.TableRow cols={4} />
+        </div>
       </div>
     );
   }
 
   return (
     <div className="bg-white/[0.02] border border-white/8 rounded-2xl overflow-hidden min-w-0 max-w-full">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-5 py-3 sm:py-4 border-b border-white/8 bg-white/[0.01]">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 min-w-0">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+      {/* ── Top Header ── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between px-4 sm:px-5 py-4 border-b border-white/8 gap-4 sm:gap-0 bg-white/[0.01]">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 sm:gap-3">
             <TrendingUp size={18} className="text-white/60 shrink-0" />
             <h2 className="text-base sm:text-lg font-semibold text-white truncate">Tests & Performance</h2>
-            <span className="px-2 py-0.5 bg-white/5 text-white/40 text-xs rounded-full font-medium shrink-0 tabular-nums">
+            <span className="hidden sm:inline-flex px-2 py-0.5 bg-white/5 text-white/40 text-xs rounded-full font-medium tabular-nums">
               {displayTests.length}
               {myTestsOnly && tests.length !== displayTests.length ? (
                 <span className="text-white/30 font-normal">/{tests.length}</span>
               ) : null}
             </span>
           </div>
-          <label className="inline-flex items-center gap-2 cursor-pointer select-none shrink-0">
-            <input
-              type="checkbox"
-              checked={myTestsOnly}
-              onChange={(e) => setMyTestsOnly(e.target.checked)}
-              className="rounded border-white/10 bg-white/[0.02] text-white focus:ring-white/20 focus:ring-offset-0"
-            />
-            <span className="text-xs font-medium text-white/50 whitespace-nowrap">My tests only</span>
-          </label>
+          {/* Mobile Create Button */}
+          <button
+            type="button"
+            onClick={onAssign}
+            disabled={!canCreateTests}
+            className="sm:hidden flex items-center gap-1.5 px-3 py-1.5 bg-white text-black text-xs font-semibold rounded-lg transition-all disabled:opacity-50 cursor-pointer"
+          >
+            <Plus size={14} />
+            Create
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={onAssign}
-          disabled={!canCreateTests}
-          title={
-            canCreateTests
-              ? undefined
-              : "You can only create tests for subjects you are assigned to teach in this batch"
-          }
-          className="flex items-center justify-center gap-1.5 px-4 py-1.5 bg-white text-black hover:bg-white/90 text-sm font-semibold rounded-lg transition-all duration-300 disabled:opacity-50 shrink-0 cursor-pointer self-start sm:self-auto"
-        >
-          <Plus size={14} />
-          <span className="hidden sm:inline">Create Test</span>
-          <span className="sm:hidden">Create</span>
-        </button>
+
+        <div className="flex items-center justify-between sm:justify-end gap-3">
+          <button
+            type="button"
+            onClick={() => setMyTestsOnly((v) => !v)}
+            className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg border transition-all cursor-pointer whitespace-nowrap shrink-0 flex-1 sm:flex-none ${
+              myTestsOnly
+                ? "bg-white/10 text-white border-white/20"
+                : "bg-white/5 text-white/50 border-white/8 hover:bg-white/10 hover:text-white"
+            }`}
+          >
+            {myTestsOnly ? "All Tests" : "My tests only"}
+          </button>
+          {/* Desktop Create Button */}
+          <button
+            type="button"
+            onClick={onAssign}
+            disabled={!canCreateTests}
+            title={
+              canCreateTests
+                ? undefined
+                : "You can only create tests for subjects you are assigned to teach in this batch"
+            }
+            className="hidden sm:flex items-center gap-1.5 px-4 py-1.5 bg-white text-black hover:bg-white/90 text-sm font-semibold rounded-lg transition-all duration-300 disabled:opacity-50 shrink-0 cursor-pointer"
+          >
+            <Plus size={16} />
+            Create Test
+          </button>
+        </div>
       </div>
 
       {!canCreateTests && (

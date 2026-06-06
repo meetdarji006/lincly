@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Mail, Lock, Eye, EyeOff, ArrowRight, User, GraduationCap, BarChart3, ShieldCheck, Loader2 } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, ArrowRight, User, Loader2, AlertCircle } from "lucide-react";
 import { LinclyLogo, AuthSideBanner } from "@lincly/ui-kit";
 import { useRegisterMutation } from "@/hooks/useAuth";
 
@@ -53,8 +53,9 @@ export default function RegisterPage() {
 
             <form className="space-y-5" onSubmit={handleRegister} id="register-form">
               {errorMessage && (
-                <div className="p-3 bg-white/5 border border-white/10 rounded-lg">
-                  <p className="text-white/50 text-sm font-medium">{errorMessage}</p>
+                <div className="flex items-start gap-2.5 p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
+                  <AlertCircle size={15} className="text-red-400 mt-0.5 shrink-0" />
+                  <p className="text-red-400 text-sm font-medium">{errorMessage}</p>
                 </div>
               )}
               
@@ -121,6 +122,52 @@ export default function RegisterPage() {
                     {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
                 </div>
+                {password && (
+                  <div className="space-y-1.5 mt-1.5">
+                    <div className="flex gap-1 h-1">
+                      {[1, 2, 3, 4].map((step) => {
+                        // Calculate score: 8+ chars = 1, upper case = 1, number = 1, special = 1
+                        let score = 0;
+                        if (password.length >= 8) score++;
+                        if (/[A-Z]/.test(password)) score++;
+                        if (/[0-9]/.test(password)) score++;
+                        if (/[^A-Za-z0-9]/.test(password)) score++;
+                        
+                        const active = score >= step;
+                        let colorClass = "bg-white/5";
+                        if (active) {
+                          if (score <= 1) colorClass = "bg-red-500/60";
+                          else if (score === 2) colorClass = "bg-orange-500/60";
+                          else if (score === 3) colorClass = "bg-yellow-500/60";
+                          else colorClass = "bg-emerald-400/80";
+                        }
+                        return (
+                          <div
+                            key={step}
+                            className={`flex-1 h-full rounded-full transition-colors duration-300 ${colorClass}`}
+                          />
+                        );
+                      })}
+                    </div>
+                    <p className="text-[10px] text-white/40 font-light flex justify-between px-0.5">
+                      <span>Password Strength</span>
+                      <span className="font-medium">
+                        {(() => {
+                          let score = 0;
+                          if (password.length >= 8) score++;
+                          if (/[A-Z]/.test(password)) score++;
+                          if (/[0-9]/.test(password)) score++;
+                          if (/[^A-Za-z0-9]/.test(password)) score++;
+                          
+                          if (score <= 1) return "Weak";
+                          if (score === 2) return "Medium";
+                          if (score === 3) return "Strong";
+                          return "Very Strong";
+                        })()}
+                      </span>
+                    </p>
+                  </div>
+                )}
               </div>
 
               {/* Terms Checkbox */}
