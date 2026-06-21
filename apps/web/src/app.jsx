@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Analytics } from "@vercel/analytics/react";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import ProtectedRoute from "@/routes/protected-route";
 import GuestRoute from "@/routes/guest-route";
@@ -49,6 +50,7 @@ export default function App() {
         <ScrollToTop />
         <AuthBootstrap>
           <ToastContainer />
+          <Analytics />
           <Suspense fallback={<PageFallback />}>
             <Routes>
               <Route element={<GuestRoute />}>
